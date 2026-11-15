@@ -47,7 +47,7 @@ enum DemoData {
                             value = EntryValue(text: field.options[Int.random(in: 0..<field.options.count, using: &rng)])
                         default:
                             guard field.hasDefault else { continue }
-                            value = field.kind == .text || field.kind == .choice
+                            value = field.kind.isTextual
                                 ? EntryValue(text: field.defaultText) : EntryValue(number: field.defaultNumber)
                         }
                         context.insert(value)

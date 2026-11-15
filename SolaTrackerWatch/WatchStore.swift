@@ -138,8 +138,9 @@ final class WatchStore: NSObject, ObservableObject {
         context = WatchCoding.decode(WatchContext.self, from: defaults.data(forKey: "context"))
         let stored = WatchCoding.decode([WatchEvent].self, from: defaults.data(forKey: "events")) ?? []
         let cutoff = Calendar.current.date(byAdding: .day, value: -2, to: Calendar.current.startOfDay(for: Date())) ?? .distantPast
-        events = stored.filter { $0.date >= cutoff }
         unsent = Set((defaults.stringArray(forKey: "unsent") ?? []).compactMap(UUID.init))
+        // Entries that never reached the iPhone are kept however old, so they still get sent.
+        events = stored.filter { $0.date >= cutoff || unsent.contains($0.id) }
         #if DEBUG
         if context == nil, defaults.bool(forKey: "demoData") { context = Self.demoContext() }
         #endif

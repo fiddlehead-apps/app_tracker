@@ -6,18 +6,30 @@ import WidgetKit
 
 /// CSV with one row per entry:
 /// tracker, event_date, event_time, tracked_at, note, then one column per field name.
+/// Multiple-choice values are written as "a; b".
 enum CSV {
     static let baseColumns = ["tracker", "event_date", "event_time", "tracked_at", "note"]
 
     // MARK: Export
 
+    /// Hidden trackers are left out: Settings opens without Face ID.
     static func export(context: ModelContext) -> String {
-        let trackers = (try? context.fetch(FetchDescriptor<Tracker>(sortBy: [SortDescriptor(\.order)]))) ?? []
+        let trackers = (try? context.fetch(Tracker.visible)) ?? []
+        // Column per field name. Two fields of one tracker with the same name (possible in
+        // older versions) get "Name (2)", so neither overwrites the other.
+        var columnOf: [UUID: String] = [:]
         var fieldColumns: [String] = []
         var seen = Set<String>()
         for t in trackers {
-            for f in t.sortedFields where seen.insert(f.name.lowercased()).inserted {
-                fieldColumns.append(f.name)
+            var used = Set<String>()
+            for f in t.sortedFields {
+                var column = f.name, n = 1
+                while !used.insert(column.lowercased()).inserted {
+                    n += 1
+                    column = "\(f.name) (\(n))"
+                }
+                columnOf[f.id] = column
+                if seen.insert(column.lowercased()).inserted { fieldColumns.append(column) }
             }
         }
         var rows = [baseColumns + fieldColumns]
@@ -32,8 +44,8 @@ enum CSV {
                 e.note,
             ]
             for column in fieldColumns {
-                let field = t.sortedFields.first { $0.name.lowercased() == column.lowercased() }
-                row.append(field.flatMap { e.value(for: $0) }.map { rawValue($0, kind: field!.kind) } ?? "")
+                let field = t.sortedFields.first { columnOf[$0.id]?.lowercased() == column.lowercased() }
+                row.append(field.flatMap { f in e.value(for: f).map { rawValue($0, kind: f.kind) } } ?? "")
             }
             rows.append(row)
         }
@@ -42,11 +54,15 @@ enum CSV {
 
     private static func rawValue(_ v: EntryValue, kind: FieldKind) -> String {
         switch kind {
-        case .text, .choice: return v.text
-        default:
-            guard let n = v.number else { return "" }
-            return n == n.rounded() ? String(Int(n)) : String(n)
+        case .text, .choice: return v.text.isEmpty ? v.number.map(plain) ?? "" : v.text
+        case .multiChoice: return MultiValue.split(v.text).joined(separator: "; ")
+        default: return v.number.map(plain) ?? v.text
         }
+    }
+
+    /// "250", "1.5": no grouping, always a dot.
+    private static func plain(_ n: Double) -> String {
+        n == n.rounded() ? String(Int(n)) : String(n)
     }
 
     private static func escape(_ s: String) -> String {
@@ -91,6 +107,7 @@ enum CSV {
             (i, header[i].prefix(1).uppercased() + header[i].dropFirst())
         }
 
+        let newFieldKinds = inferKinds(rows: rows, columns: fieldCols.map(\.0))
         var trackers = (try? context.fetch(FetchDescriptor<Tracker>())) ?? []
         var result = ImportResult()
         var existingKeys = Set(((try? context.fetch(FetchDescriptor<Entry>())) ?? []).map(dedupeKey))
@@ -133,7 +150,7 @@ enum CSV {
                 let raw = cell(i)
                 guard !raw.isEmpty else { continue }
                 let field = tracker.sortedFields.first { $0.name.lowercased() == fieldName.lowercased() } ?? {
-                    let f = TrackerField(name: fieldName, kind: .text, order: (tracker.fields?.count ?? 0))
+                    let f = TrackerField(name: fieldName, kind: newFieldKinds[i] ?? .text, order: (tracker.fields?.count ?? 0))
                     context.insert(f)
                     f.tracker = tracker
                     return f
@@ -142,7 +159,10 @@ enum CSV {
             }
 
             let key = dedupeKey(tracker: name, date: date, hasTime: hasTime, trackedAt: trackedAt,
-                                values: values.map { "\($0.0.name.lowercased())=\($0.1)" })
+                                values: values.map { field, raw in
+                                    let v = field.kind == .multiChoice ? splitMulti(raw).joined(separator: "; ") : raw
+                                    return "\(field.name.lowercased())=\(v)"
+                                })
             if existingKeys.contains(key) {
                 result.duplicates += 1
                 continue
@@ -160,10 +180,17 @@ enum CSV {
                 switch field.kind {
                 case .text, .choice:
                     v = EntryValue(text: raw)
+                case .multiChoice:
+                    let picked = splitMulti(raw)
+                    guard !picked.isEmpty else { continue }
+                    v = EntryValue(text: picked.joined(separator: "\n"))
+                    let known = Set(field.options.map { $0.lowercased() })
+                    let added = picked.filter { !known.contains($0.lowercased()) }
+                    if !added.isEmpty { field.options += added }
                 case .toggle:
                     v = EntryValue(number: ["1", "true", "yes", "ja", "y"].contains(raw.lowercased()) ? 1 : 0)
                 default:
-                    guard let n = Fmt.parseNumber(raw) else { continue }
+                    guard let n = Fmt.parseNumber(raw, grouping: false) else { continue }
                     v = EntryValue(number: n)
                 }
                 context.insert(v)
@@ -175,6 +202,32 @@ enum CSV {
         try context.save()
         WidgetCenter.shared.reloadAllTimelines()
         return result
+    }
+
+    private static func splitMulti(_ raw: String) -> [String] {
+        MultiValue.split(raw.replacingOccurrences(of: ";", with: "\n"))
+    }
+
+    private static let yesNo: Set<String> = ["yes", "no", "true", "false", "ja", "nein", "y", "n"]
+
+    /// The type for a field the import has to create, from all values in its column:
+    /// numbers become a number field, yes/no words a yes/no field, anything else text.
+    private static func inferKinds(rows: [[String]], columns: [Int]) -> [Int: FieldKind] {
+        var out: [Int: FieldKind] = [:]
+        for column in columns {
+            let values = rows.compactMap { row -> String? in
+                guard column < row.count else { return nil }
+                let v = row[column].trimmingCharacters(in: .whitespaces)
+                return v.isEmpty ? nil : v
+            }
+            guard !values.isEmpty else { continue }
+            if values.allSatisfy({ Fmt.parseNumber($0, grouping: false) != nil }) {
+                out[column] = .number
+            } else if values.allSatisfy({ yesNo.contains($0.lowercased()) }) {
+                out[column] = .toggle
+            }
+        }
+        return out
     }
 
     private static func dedupeKey(_ e: Entry) -> String {

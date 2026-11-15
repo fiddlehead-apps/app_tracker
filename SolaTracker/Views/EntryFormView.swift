@@ -7,8 +7,15 @@ struct FieldInput {
     var text = ""
     var number: Double?
     var numberText = ""
+    /// Multiple choice: typed into "Add option" but not added yet. Saving adds it.
+    var pendingOption = ""
 
-    var isEmpty: Bool { text.trimmingCharacters(in: .whitespaces).isEmpty && number == nil }
+    var isEmpty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && number == nil }
+
+    /// Typed something into a number field that isn't a number.
+    var isInvalidNumber: Bool {
+        !numberText.trimmingCharacters(in: .whitespaces).isEmpty && Fmt.parseNumber(numberText) == nil
+    }
 }
 
 struct EntryFormView: View {
@@ -49,7 +56,7 @@ struct EntryFormView: View {
             _note = State(initialValue: "")
             for field in tracker.sortedFields where field.hasDefault {
                 switch field.kind {
-                case .text, .choice: inputs[field.id] = FieldInput(text: field.defaultText)
+                case .text, .choice, .multiChoice: inputs[field.id] = FieldInput(text: field.defaultText)
                 default: inputs[field.id] = FieldInput(number: field.defaultNumber, numberText: Fmt.editable(field.defaultNumber))
                 }
             }
@@ -80,6 +87,10 @@ struct EntryFormView: View {
                         FieldInputView(field: field, input: binding(for: field), color: tracker.color)
                     } header: {
                         Text(field.name)
+                    } footer: {
+                        if field.kind == .number, inputs[field.id]?.isInvalidNumber == true {
+                            Text("That's not a number.").foregroundStyle(.red)
+                        }
                     }
                 }
 
@@ -107,6 +118,7 @@ struct EntryFormView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { save() }
                         .fontWeight(.semibold)
+                        .disabled(hasInvalidNumber)
                 }
             }
             .confirmationDialog("Delete this entry?", isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -116,6 +128,10 @@ struct EntryFormView: View {
                 }
             }
         }
+    }
+
+    private var hasInvalidNumber: Bool {
+        tracker.sortedFields.contains { $0.kind == .number && inputs[$0.id]?.isInvalidNumber == true }
     }
 
     private func binding(for field: TrackerField) -> Binding<FieldInput> {
@@ -143,7 +159,7 @@ struct EntryFormView: View {
             if field.kind == .number { input.number = Fmt.parseNumber(input.numberText) }
             if field.kind == .duration, input.number == 0 { input.number = nil }
             let existing = target.value(for: field)
-            if input.isEmpty {
+            if input.isEmpty && input.pendingOption.trimmingCharacters(in: .whitespaces).isEmpty {
                 if let existing { context.delete(existing) }
                 continue
             }
@@ -158,6 +174,16 @@ struct EntryFormView: View {
             case .text, .choice:
                 value.text = input.text.trimmingCharacters(in: .whitespaces)
                 value.number = nil
+            case .multiChoice:
+                let pending = input.pendingOption.trimmingCharacters(in: .whitespaces)
+                let resolved = field.options.first { $0.lowercased() == pending.lowercased() } ?? pending
+                let picked = MultiValue.split(input.text + "\n" + resolved)
+                value.text = picked.joined(separator: "\n")
+                value.number = nil
+                // Options added while logging join the list for next time.
+                let known = Set(field.options.map { $0.lowercased() })
+                let added = picked.filter { !known.contains($0.lowercased()) }
+                if !added.isEmpty { field.options += added }
             default:
                 value.text = ""
                 value.number = input.number
@@ -174,6 +200,8 @@ struct FieldInputView: View {
     @Binding var input: FieldInput
     let color: Color
     @State private var suggestions: [String] = []
+    /// Options typed in on this screen, shown as pills until saved.
+    @State private var added: [String] = []
 
     var body: some View {
         switch field.kind {
@@ -181,20 +209,37 @@ struct FieldInputView: View {
             TextField(field.name, text: $input.text)
                 .onAppear { suggestions = field.suggestions() }
             let q = input.text.trimmingCharacters(in: .whitespaces).lowercased()
-            let filtered = suggestions.filter { q.isEmpty || ($0.lowercased().contains(q) && $0.lowercased() != q) }
+            let filtered = suggestions.filter { q.isEmpty || $0.lowercased().contains(q) }
             if !filtered.isEmpty {
-                FlowChips(items: filtered, color: color) { input.text = $0 }
-                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 0))
+                FlowChips(items: filtered, selected: [input.text.trimmingCharacters(in: .whitespaces)]) { item in
+                    input.text = item.lowercased() == q ? "" : item
+                }
+                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 0))
             }
 
         case .choice:
             if field.options.isEmpty {
                 TextField(field.name, text: $input.text)
             } else {
-                FlowChips(items: field.options, selected: input.text, color: color) { option in
+                FlowChips(items: field.options, selected: [input.text], wrap: true) { option in
                     input.text = input.text == option ? "" : option
                 }
-                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 0))
+                .padding(.vertical, 2)
+            }
+
+        case .multiChoice:
+            let picked = MultiValue.split(input.text)
+            let shown = MultiValue.split((field.options + added + picked).joined(separator: "\n"))
+            if !shown.isEmpty {
+                FlowChips(items: shown, selected: picked, wrap: true) { toggle($0) }
+                    .padding(.vertical, 2)
+            }
+            HStack {
+                TextField("Add option", text: $input.pendingOption)
+                    .onSubmit(addOption)
+                    .submitLabel(.done)
+                Button("Add", action: addOption)
+                    .disabled(input.pendingOption.trimmingCharacters(in: .whitespaces).isEmpty)
             }
 
         case .number:
@@ -202,6 +247,7 @@ struct FieldInputView: View {
                 TextField("0", text: $input.numberText)
                     .keyboardType(.decimalPad)
                     .font(.title3.weight(.semibold).monospacedDigit())
+                    .foregroundStyle(input.isInvalidNumber ? .red : .primary)
                 if !field.unit.isEmpty {
                     Text(field.unit).foregroundStyle(.secondary)
                 }
@@ -225,6 +271,29 @@ struct FieldInputView: View {
                 get: { (input.number ?? 0) >= 0.5 },
                 set: { input.number = $0 ? 1 : 0 }
             ))
+        }
+    }
+
+    private func toggle(_ option: String) {
+        var picked = MultiValue.split(input.text)
+        if let i = picked.firstIndex(where: { $0.lowercased() == option.lowercased() }) {
+            picked.remove(at: i)
+        } else {
+            picked.append(option)
+        }
+        input.text = picked.joined(separator: "\n")
+    }
+
+    /// Adds a new option (or picks an existing one with that name) and selects it.
+    private func addOption() {
+        let t = input.pendingOption.trimmingCharacters(in: .whitespaces)
+        guard !t.isEmpty else { return }
+        input.pendingOption = ""
+        let existing = (field.options + added).first { $0.lowercased() == t.lowercased() }
+        if existing == nil { added.append(t) }
+        let option = existing ?? t
+        if !MultiValue.split(input.text).contains(where: { $0.lowercased() == option.lowercased() }) {
+            toggle(option)
         }
     }
 

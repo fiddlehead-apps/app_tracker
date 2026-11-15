@@ -7,6 +7,8 @@ struct TrackerDetailView: View {
     @Binding var sheet: ActiveSheet?
     @Query private var entries: [Entry]
     @State private var selectedDay: Date?
+    /// How many entries the unfiltered list shows; "Show more" raises it.
+    @State private var limit = 300
 
     init(tracker: Tracker, sheet: Binding<ActiveSheet?>) {
         self.tracker = tracker
@@ -74,7 +76,7 @@ struct TrackerDetailView: View {
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 6)
             } else {
-                let groups = Dictionary(grouping: shown.prefix(selectedDay == nil ? 300 : shown.count), by: \.day)
+                let groups = Dictionary(grouping: shown.prefix(selectedDay == nil ? limit : shown.count), by: \.day)
                 ForEach(groups.keys.sorted(by: >), id: \.self) { day in
                     VStack(alignment: .leading, spacing: 6) {
                         if selectedDay == nil {
@@ -91,6 +93,16 @@ struct TrackerDetailView: View {
                                 }
                         }
                     }
+                }
+            }
+            if selectedDay == nil, shown.count > limit {
+                HStack {
+                    Text("Showing \(limit) of \(shown.count)")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button("Show more") { limit += 300 }
+                        .buttonStyle(.bordered)
                 }
             }
             if let selectedDay {
@@ -122,16 +134,28 @@ struct EntryRow: View {
                 }
             }
             .frame(width: 64, alignment: .leading)
-            VStack(alignment: .leading, spacing: 3) {
-                let parts = fields.compactMap { field -> (String, String)? in
+            VStack(alignment: .leading, spacing: 4) {
+                let parts = fields.compactMap { field -> (TrackerField, EntryValue)? in
                     guard let v = entry.value(for: field), !v.isEmpty else { return nil }
-                    return (field.name, v.display(as: field.kind, unit: field.unit))
+                    return (field, v)
                 }
                 if parts.isEmpty && entry.note.isEmpty {
                     Text("No details").foregroundStyle(.secondary)
                 }
-                ForEach(parts, id: \.0) { name, value in
-                    (Text(name + "  ").foregroundStyle(.secondary).font(.footnote) + Text(value))
+                ForEach(parts, id: \.0.id) { field, value in
+                    let labels = value.labels(as: field.kind)
+                    if field.kind.isTextual, !labels.isEmpty {
+                        HStack(alignment: .top, spacing: 6) {
+                            // Lines up with the text inside the pills.
+                            Text(field.name).foregroundStyle(.secondary).font(.footnote).padding(.top, 3)
+                            FlowLayout(spacing: 4) {
+                                ForEach(labels, id: \.self) { Pill(text: $0, small: true) }
+                            }
+                        }
+                    } else {
+                        (Text(field.name + "  ").foregroundStyle(.secondary).font(.footnote)
+                         + Text(value.display(as: field.kind, unit: field.unit)))
+                    }
                 }
                 if !entry.note.isEmpty {
                     Text(entry.note)
@@ -211,21 +235,47 @@ struct StatsRow: View {
     }
 }
 
-/// 15 weeks of days. Tap a day to filter the list.
+/// 15 weeks of days, paging back to earlier weeks. Tap a day to filter the list.
 struct CalendarHeatmap: View {
     let counts: [Date: Int]
     let color: Color
     @Binding var selected: Date?
+    /// 0 shows the current 15 weeks, 1 the 15 before them, and so on.
+    @State private var page = 0
     private let weeks = 15
 
     var body: some View {
         let today = Day.start(Date())
-        let start = Day.add(-(weeks - 1) * 7, to: Day.startOfWeek(today))
+        let lastWeek = Day.add(-page * weeks * 7, to: Day.startOfWeek(today))
+        let start = Day.add(-(weeks - 1) * 7, to: lastWeek)
+        let end = min(today, Day.add(6, to: lastWeek))
+        let canGoBack = counts.keys.contains { $0 < start }
         let maxValue = max(1, (0..<(weeks * 7)).map { counts[Day.add($0, to: start)] ?? 0 }.max() ?? 1)
         let symbols = Calendar.current.veryShortStandaloneWeekdaySymbols
         let first = Calendar.current.firstWeekday - 1
 
         VStack(alignment: .leading, spacing: 3) {
+            if canGoBack || page > 0 {
+                HStack(spacing: 4) {
+                    Text(verbatim: "\(start.formatted(.dateTime.day().month(.abbreviated).year())) – \(end.formatted(.dateTime.day().month(.abbreviated).year()))")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Button { page += 1 } label: {
+                        Image(systemName: "chevron.left").frame(width: 32, height: 26)
+                    }
+                    .disabled(!canGoBack)
+                    .accessibilityLabel(Text("Earlier weeks"))
+                    Button { page -= 1 } label: {
+                        Image(systemName: "chevron.right").frame(width: 32, height: 26)
+                    }
+                    .disabled(page == 0)
+                    .accessibilityLabel(Text("Later weeks"))
+                }
+                .font(.subheadline.weight(.semibold))
+                .buttonStyle(.borderless)
+                .padding(.bottom, 4)
+            }
             HStack(spacing: 3) {
                 Color.clear.frame(width: 14, height: 1)
                 ForEach(0..<weeks, id: \.self) { w in

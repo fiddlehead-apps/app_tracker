@@ -154,8 +154,8 @@ struct HomeView: View {
 /// Separate so it can be re-created to re-run its queries.
 struct TrackerListView: View {
     @Environment(\.modelContext) private var context
-    /// Hidden trackers open on the first tap and offer "Unhide". On the home screen
-    /// five quick taps on a tracker offer to hide it.
+    /// Trackers open on the first tap. Touch and hold offers "Hide" on the home screen
+    /// and "Unhide" in the hidden trackers.
     let hidden: Bool
     @Query private var trackers: [Tracker]
     @Query private var recent: [Entry]
@@ -184,7 +184,7 @@ struct TrackerListView: View {
                 ContentUnavailableView {
                     Label("No hidden trackers", systemImage: "eye.slash")
                 } description: {
-                    Text("Tap a tracker on the home screen five times to hide it.")
+                    Text("Touch and hold a tracker on the home screen and choose Hide.")
                 }
             } else if trackers.isEmpty {
                 ContentUnavailableView {
@@ -220,10 +220,15 @@ struct TrackerListView: View {
                                     Button { sheet = .editTracker(tracker) } label: {
                                         Label("Edit tracker", systemImage: "slider.horizontal.3")
                                     }
+                                    if !hidden {
+                                        Button { hideCandidate = tracker } label: {
+                                            Label("Hide", systemImage: "eye.slash")
+                                        }
+                                    }
                                 }
                         }
                         if hidden {
-                            Text("Hidden trackers don't show up on the home screen, in widgets, in Shortcuts or on Apple Watch. Touch and hold one to unhide it.")
+                            Text("Hidden trackers don't show up on the home screen, in widgets, in Shortcuts, on Apple Watch or in CSV exports. Touch and hold one to unhide it.")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -266,15 +271,9 @@ struct TrackerListView: View {
     }
 
     @ViewBuilder private func card(_ tracker: Tracker, counts: [Date: Int]) -> some View {
-        let card = TrackerCard(tracker: tracker, counts: counts) { plusTapped(tracker) }
+        TrackerCard(tracker: tracker, counts: counts) { plusTapped(tracker) }
             .contentShape(RoundedRectangle(cornerRadius: 16))
-        if hidden {
-            card.onTapGesture { path.append(.tracker(tracker)) }
-        } else {
-            card.onMultiTap(5, window: .milliseconds(300), single: { path.append(.tracker(tracker)) }) {
-                hideCandidate = tracker
-            }
-        }
+            .onTapGesture { path.append(.tracker(tracker)) }
     }
 
     private var countsByTracker: [UUID: [Date: Int]] {

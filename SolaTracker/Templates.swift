@@ -57,9 +57,10 @@ enum Templates {
                 FieldTemplate(name: String(localized: "Duration"), kind: .duration, defaultNumber: 450),
                 FieldTemplate(name: String(localized: "Quality"), kind: .rating, aggregate: .average),
             ]),
-            TrackerTemplate(id: "medication", category: .health, name: String(localized: "Medication"), symbol: "pills.fill", colorIndex: 6, logMode: .quick, fields: [
+            TrackerTemplate(id: "medication", category: .health, name: String(localized: "Medication"), symbol: "pills.fill", colorIndex: 6, fields: [
                 FieldTemplate(name: String(localized: "Medication"), kind: .text),
                 FieldTemplate(name: String(localized: "Dose"), kind: .number, unit: "mg"),
+                FieldTemplate(name: String(localized: "Symptoms"), kind: .multiChoice, options: [String(localized: "Headache"), String(localized: "Nausea"), String(localized: "Fatigue"), String(localized: "Dizziness"), String(localized: "Pain")]),
             ]),
             TrackerTemplate(id: "alcohol", category: .health, name: String(localized: "Alcohol"), symbol: "wineglass.fill", colorIndex: 2, fields: [
                 FieldTemplate(name: String(localized: "Drink"), kind: .choice, options: [String(localized: "Beer"), String(localized: "Wine"), String(localized: "Cocktail"), String(localized: "Spirits")]),
@@ -71,7 +72,7 @@ enum Templates {
                 FieldTemplate(name: String(localized: "Intensity"), kind: .rating, aggregate: .average),
                 FieldTemplate(name: String(localized: "Duration"), kind: .duration),
                 FieldTemplate(name: String(localized: "Took medication"), kind: .toggle),
-                FieldTemplate(name: String(localized: "Trigger"), kind: .text),
+                FieldTemplate(name: String(localized: "Triggers"), kind: .multiChoice, options: [String(localized: "Stress"), String(localized: "Too little sleep"), String(localized: "Screen time"), String(localized: "Weather"), String(localized: "Alcohol"), String(localized: "Skipped meal")]),
             ]),
             TrackerTemplate(id: "snacks", category: .health, name: String(localized: "Sweets & snacks"), symbol: "takeoutbag.and.cup.and.straw.fill", colorIndex: 3, fields: [
                 FieldTemplate(name: String(localized: "What"), kind: .text),
@@ -138,11 +139,6 @@ enum Templates {
                 FieldTemplate(name: String(localized: "Amount"), kind: .number, unit: currency),
                 FieldTemplate(name: String(localized: "Category"), kind: .choice, options: [String(localized: "Groceries"), String(localized: "Eating out"), String(localized: "Transport"), String(localized: "Shopping"), String(localized: "Other")]),
                 FieldTemplate(name: String(localized: "Location"), kind: .text),
-            ]),
-            TrackerTemplate(id: "event", category: .everyday, name: String(localized: "Event"), symbol: "number", colorIndex: 0, fields: [
-                FieldTemplate(name: String(localized: "Location"), kind: .text),
-                FieldTemplate(name: String(localized: "Source"), kind: .text),
-                FieldTemplate(name: String(localized: "Target"), kind: .text),
             ]),
         ]
     }

@@ -45,7 +45,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Data")
                 } footer: {
-                    Text("Import reads files in the same format as the export: trackers are matched by name, missing trackers and fields are created, and rows you already have are skipped.")
+                    Text("Import reads files in the same format as the export: trackers are matched by name, missing trackers and fields are created, and rows you already have are skipped. Hidden trackers aren't exported.")
                 }
 
                 Section {

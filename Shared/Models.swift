@@ -5,7 +5,7 @@ import SwiftData
 // default, every relationship is optional with an inverse, nothing is unique.
 
 enum FieldKind: String, CaseIterable, Identifiable, Codable {
-    case text, choice, number, duration, rating, toggle
+    case text, choice, multiChoice, number, duration, rating, toggle
 
     var id: String { rawValue }
 
@@ -13,6 +13,7 @@ enum FieldKind: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .text: String(localized: "Text")
         case .choice: String(localized: "Choice")
+        case .multiChoice: String(localized: "Multiple choice")
         case .number: String(localized: "Number")
         case .duration: String(localized: "Duration")
         case .rating: String(localized: "Rating")
@@ -24,6 +25,7 @@ enum FieldKind: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .text: "textformat"
         case .choice: "list.bullet"
+        case .multiChoice: "checklist"
         case .number: "number"
         case .duration: "timer"
         case .rating: "star"
@@ -35,6 +37,7 @@ enum FieldKind: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .text: String(localized: "Free text. Earlier values are suggested as you type.")
         case .choice: String(localized: "Pick one of a fixed list of options.")
+        case .multiChoice: String(localized: "Pick any number of options. New ones can be added while logging.")
         case .number: String(localized: "A number with an optional unit, like ml, km or €.")
         case .duration: String(localized: "Hours and minutes.")
         case .rating: String(localized: "One to five stars.")
@@ -43,6 +46,28 @@ enum FieldKind: String, CaseIterable, Identifiable, Codable {
     }
 
     var isNumeric: Bool { self == .number || self == .duration || self == .rating || self == .toggle }
+
+    /// Stored as text: free text, one choice, or several choices one per line.
+    var isTextual: Bool { !isNumeric }
+
+    /// Fields whose values are shown as colored pills.
+    var hasOptions: Bool { self == .choice || self == .multiChoice }
+}
+
+/// Multiple-choice values are stored in `EntryValue.text` (and the default in
+/// `TrackerField.defaultText`), one selected option per line. Older app versions
+/// read the unknown kind as text and still show the values.
+enum MultiValue {
+    static func split(_ text: String) -> [String] {
+        var seen = Set<String>()
+        return text.split(separator: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+    }
+
+    static func join(_ items: [String]) -> String {
+        split(items.joined(separator: "\n")).joined(separator: "\n")
+    }
 }
 
 enum LogMode: String, CaseIterable, Identifiable {
@@ -112,11 +137,11 @@ final class TrackerField {
     var name: String = ""
     var kindRaw: String = FieldKind.text.rawValue
     var unit: String = ""
-    /// Choice options, one per line.
+    /// Choice and multiple-choice options, one per line.
     var optionsText: String = ""
     /// Default for number (value), duration (minutes), rating (stars) and toggle (0/1).
     var defaultNumber: Double? = nil
-    /// Default for text and choice fields.
+    /// Default for text and choice fields; for multiple choice the options, one per line.
     var defaultText: String = ""
     var aggregateRaw: String = Aggregate.sum.rawValue
     var order: Int = 0
@@ -150,7 +175,7 @@ final class TrackerField {
     /// Whether quick logging fills in a value for this field.
     var hasDefault: Bool {
         switch kind {
-        case .text, .choice: !defaultText.trimmingCharacters(in: .whitespaces).isEmpty
+        case .text, .choice, .multiChoice: !defaultText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         case .number, .duration, .rating, .toggle: defaultNumber != nil
         }
     }
@@ -211,20 +236,37 @@ final class EntryValue {
     }
 
     var isEmpty: Bool {
-        text.trimmingCharacters(in: .whitespaces).isEmpty && number == nil
+        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && number == nil
+    }
+
+    /// The separate values: one per selected option for multiple choice, otherwise the text.
+    func labels(as kind: FieldKind) -> [String] {
+        // A number left over from before the field became a text field.
+        if kind.isTextual, text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let number {
+            return [Fmt.number(number)]
+        }
+        switch kind {
+        case .multiChoice: return MultiValue.split(text)
+        case .text, .choice:
+            let t = text.trimmingCharacters(in: .whitespaces)
+            return t.isEmpty ? [] : [t]
+        default: return []
+        }
     }
 
     func display(as kind: FieldKind, unit: String = "") -> String {
         switch kind {
         case .text, .choice: return text
-        default: return number.map { Self.format($0, kind: kind, unit: unit) } ?? ""
+        case .multiChoice: return MultiValue.split(text).joined(separator: ", ")
+        // Text that didn't convert when the field changed type is still shown.
+        default: return number.map { Self.format($0, kind: kind, unit: unit) } ?? text
         }
     }
 
     /// Display text for a numeric value of a number, duration, rating or yes/no field.
     static func format(_ number: Double, kind: FieldKind, unit: String = "") -> String {
         switch kind {
-        case .text, .choice, .number:
+        case .text, .choice, .multiChoice, .number:
             return unit.isEmpty ? Fmt.number(number) : "\(Fmt.number(number)) \(unit)"
         case .duration:
             return Fmt.duration(minutes: number)

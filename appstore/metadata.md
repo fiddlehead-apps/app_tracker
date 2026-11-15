@@ -52,7 +52,7 @@ gewohnheit,wasser,kaffee,schlaf,stimmung,zähler,strichliste,tagebuch,ziel,serie
 ```
 Sola Tracker zählt, was dir wichtig ist – schnell und ohne Schnickschnack.
 
-Wasser, Kaffee, Schlaf, Sport, Stimmung, Medikamente oder etwas ganz Eigenes: Leg Tracker mit eigenem Namen, Symbol und Farbe an und gib ihnen genau die Felder, die du brauchst – Text, Auswahl, Zahl mit Einheit, Dauer, Bewertung von 1 bis 5 oder Ja/Nein. Oder starte mit einer von 21 Vorlagen.
+Wasser, Kaffee, Schlaf, Sport, Stimmung, Medikamente oder etwas ganz Eigenes: Leg Tracker mit eigenem Namen, Symbol und Farbe an und gib ihnen genau die Felder, die du brauchst – Text, Auswahl, Mehrfachauswahl, Zahl mit Einheit, Dauer, Bewertung von 1 bis 5 oder Ja/Nein. Oder starte mit einer von 20 Vorlagen.
 
 EIN TIPP GENÜGT
 • +1 trägt sofort mit deinen Standardwerten ein – oder öffnet ein Formular, wenn du Details willst.
@@ -100,7 +100,7 @@ habit,water,coffee,sleep,mood,counter,tally,log,journal,streak,goal,widget,watch
 ```
 Sola Tracker counts what matters to you – quick and simple.
 
-Water, coffee, sleep, workouts, mood, medication or something of your own: create trackers with their own name, icon and color, and give them exactly the fields you need – text, choice, number with unit, duration, 1–5 rating or yes/no. Or start from one of 21 templates.
+Water, coffee, sleep, workouts, mood, medication or something of your own: create trackers with their own name, icon and color, and give them exactly the fields you need – text, choice, multiple choice, number with unit, duration, 1–5 rating or yes/no. Or start from one of 20 templates.
 
 ONE TAP IS ENOUGH
 • +1 logs right away with your default values – or opens a form when you want details.
@@ -130,11 +130,11 @@ Anmeldedaten: keine (Haken bei „Anmeldung erforderlich“ weglassen). Kontakt:
 ```
 Keine Anmeldung nötig. Zum Ausprobieren auf dem Startbildschirm „Tracker erstellen“ antippen und eine Vorlage wählen, dann +1 antippen.
 
-Versteckte Tracker (dokumentierte Datenschutzfunktion, kein verstecktes Feature): Einen Tracker fünfmal schnell antippen versteckt ihn. Fünfmal auf das Datum über den Trackern tippen (oder auf die Versionszeile in den Einstellungen) und mit Face ID / Touch ID bestätigen zeigt die versteckten Tracker an.
+Versteckte Tracker (dokumentierte Datenschutzfunktion, kein verstecktes Feature): Einen Tracker gedrückt halten und „Verstecken“ wählen versteckt ihn. Fünfmal auf das Datum über den Trackern tippen (oder auf die Versionszeile in den Einstellungen) und mit Face ID / Touch ID bestätigen zeigt die versteckten Tracker an.
 
 iCloud-Sync ist standardmäßig aus und wird in den Einstellungen eingeschaltet. Die Apple-Watch-App spricht direkt mit dem iPhone (WatchConnectivity).
 
-English: No sign-in needed. Tap "Create a tracker" and pick a template, then tap +1. Hidden trackers (a documented privacy feature): tapping a tracker five times quickly hides it; tapping the date above the trackers five times and confirming with Face ID / Touch ID shows hidden trackers. iCloud sync is off by default and can be turned on in Settings.
+English: No sign-in needed. Tap "Create a tracker" and pick a template, then tap +1. Hidden trackers (a documented privacy feature): touching and holding a tracker and choosing Hide hides it; tapping the date above the trackers five times and confirming with Face ID / Touch ID shows hidden trackers. iCloud sync is off by default and can be turned on in Settings.
 ```
 
 ## Screenshots

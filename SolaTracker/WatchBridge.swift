@@ -74,15 +74,19 @@ final class WatchBridge: NSObject {
         if f.hasDefault {
             switch f.kind {
             case .text, .choice: defaultOption = WatchOption(label: f.defaultText, text: f.defaultText)
+            case .multiChoice:
+                let picked = MultiValue.split(f.defaultText)
+                defaultOption = WatchOption(label: picked.joined(separator: ", "), text: picked.joined(separator: "\n"))
             default: defaultOption = f.defaultNumber.map(numeric)
             }
         }
-        if let defaultOption { add(defaultOption) }
+        // A multiple-choice default is a combination, not one of the options.
+        if let defaultOption, f.kind != .multiChoice { add(defaultOption) }
 
         switch f.kind {
         case .text:
             f.suggestions(limit: 8).forEach { add(WatchOption(label: $0, text: $0)) }
-        case .choice:
+        case .choice, .multiChoice:
             f.options.forEach { add(WatchOption(label: $0, text: $0)) }
         case .number, .duration:
             recentNumbers(f, limit: 8).forEach { add(numeric($0)) }
@@ -94,7 +98,8 @@ final class WatchBridge: NSObject {
         case .toggle:
             [1.0, 0].forEach { add(numeric($0)) }
         }
-        return WatchField(id: f.id, name: f.name, options: options, defaultOption: defaultOption)
+        return WatchField(id: f.id, name: f.name, options: options, defaultOption: defaultOption,
+                          multiple: f.kind == .multiChoice ? true : nil)
     }
 
     private func recentNumbers(_ f: TrackerField, limit: Int) -> [Double] {
@@ -151,7 +156,7 @@ final class WatchBridge: NSObject {
                 return v
             }()
             switch field.kind {
-            case .text, .choice:
+            case .text, .choice, .multiChoice:
                 value.text = option.text
                 value.number = nil
             default:

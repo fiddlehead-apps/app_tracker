@@ -32,6 +32,11 @@ struct WatchField: Codable, Identifiable, Hashable {
     /// Ready-to-pick values: the default, recent values, fixed choices.
     var options: [WatchOption]
     var defaultOption: WatchOption?
+    /// Multiple choice: any number of `options` can be picked. They're sent as one option
+    /// whose text has one pick per line. Optional so older payloads still decode.
+    var multiple: Bool? = nil
+
+    var allowsMultiple: Bool { multiple ?? false }
 }
 
 struct WatchOption: Codable, Hashable, Identifiable {

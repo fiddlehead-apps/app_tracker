@@ -12,6 +12,8 @@ struct TrackerEditorView: View {
 
     @State private var confirmDelete = false
     @State private var fieldPath: UUID?
+    /// A field with saved values the user wants to remove; asks first.
+    @State private var fieldToDelete: FieldDraft?
 
     var body: some View {
         Form {
@@ -24,6 +26,11 @@ struct TrackerEditorView: View {
                         .background(RoundedRectangle(cornerRadius: 12).fill(Palette.color(draft.colorIndex)))
                     TextField("Name", text: $draft.name)
                         .font(.title3.weight(.semibold))
+                }
+            } footer: {
+                if let issue = draft.validationIssue {
+                    Label(issue, systemImage: "exclamationmark.circle")
+                        .foregroundStyle(draft.name.trimmingCharacters(in: .whitespaces).isEmpty ? Color.secondary : Color.red)
                 }
             }
 
@@ -95,6 +102,7 @@ struct TrackerEditorView: View {
                                 .frame(width: 24)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(field.name.isEmpty ? String(localized: "Untitled field") : field.name)
+                                    .foregroundStyle(field.name.trimmingCharacters(in: .whitespaces).isEmpty ? .red : .primary)
                                 Text(field.summary)
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
@@ -104,7 +112,7 @@ struct TrackerEditorView: View {
                     }
                 }
                 .onMove { draft.fields.move(fromOffsets: $0, toOffset: $1) }
-                .onDelete { draft.fields.remove(atOffsets: $0) }
+                .onDelete(perform: deleteFields)
 
                 Menu {
                     ForEach(FieldKind.allCases) { kind in
@@ -132,8 +140,6 @@ struct TrackerEditorView: View {
             if tracker != nil {
                 Section {
                     Button("Delete tracker", role: .destructive) { confirmDelete = true }
-                } footer: {
-                    Text("Removing a field also removes its values from all entries.")
                 }
             }
         }
@@ -164,6 +170,29 @@ struct TrackerEditorView: View {
             // The presenter deletes the tracker once its screens are gone.
             Button("Delete", role: .destructive) { onDone(true) }
         }
+        .confirmationDialog(Text("Remove “\(fieldToDelete?.name ?? "")”?"),
+                            isPresented: Binding(get: { fieldToDelete != nil }, set: { if !$0 { fieldToDelete = nil } }),
+                            titleVisibility: .visible, presenting: fieldToDelete) { field in
+            Button("Remove field", role: .destructive) {
+                draft.fields.removeAll { $0.id == field.id }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { field in
+            Text("Its values in \(savedValueCount(field)) entries are deleted when you save.")
+        }
+    }
+
+    /// Fields without saved values go right away; for one with values, ask first.
+    private func deleteFields(_ offsets: IndexSet) {
+        let doomed = offsets.map { draft.fields[$0] }
+        let empty = Set(doomed.filter { savedValueCount($0) == 0 }.map(\.id))
+        draft.fields.removeAll { empty.contains($0.id) }
+        fieldToDelete = doomed.first { !empty.contains($0.id) }
+    }
+
+    private func savedValueCount(_ field: FieldDraft) -> Int {
+        guard let id = field.existingID else { return 0 }
+        return tracker?.fields?.first { $0.id == id }?.values?.filter { !$0.isEmpty }.count ?? 0
     }
 }
 
@@ -188,7 +217,7 @@ struct FieldEditorView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(field.kind.hint)
                     if field.existingID != nil {
-                        Text("Changing the type keeps existing values but they may not fit the new type.")
+                        Text("Changing the type converts existing values where it can, e.g. the text 250 into the number 250. Values that don't fit are kept as text.")
                     }
                 }
             }
@@ -204,30 +233,53 @@ struct FieldEditorView: View {
                     Text("Pre-filled for new entries and used when logging instantly. Leave empty for none.")
                 }
 
-            case .choice:
-                Section("Options") {
-                    ForEach(field.options.indices, id: \.self) { i in
-                        TextField("Option", text: Binding(
-                            get: { field.options.indices.contains(i) ? field.options[i] : "" },
-                            set: { if field.options.indices.contains(i) { field.options[i] = $0 } }
-                        ))
+            case .choice, .multiChoice:
+                Section {
+                    ForEach($field.optionItems) { $item in
+                        TextField("Option", text: $item.text)
                     }
-                    .onDelete { field.options.remove(atOffsets: $0) }
-                    .onMove { field.options.move(fromOffsets: $0, toOffset: $1) }
+                    .onDelete { field.optionItems.remove(atOffsets: $0) }
+                    .onMove { field.optionItems.move(fromOffsets: $0, toOffset: $1) }
                     HStack {
                         TextField("New option", text: $newOption)
                             .onSubmit(addOption)
                         Button("Add", action: addOption)
                             .disabled(newOption.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
-                }
-                Section {
-                    Picker("Default", selection: $field.defaultText) {
-                        Text("None").tag("")
-                        ForEach(field.options.filter { !$0.isEmpty }, id: \.self) { Text($0).tag($0) }
-                    }
+                } header: {
+                    Text("Options")
                 } footer: {
-                    Text("Pre-filled for new entries and used when logging instantly.")
+                    if field.existingID != nil {
+                        Text("Renaming an option also renames it in earlier entries.")
+                    }
+                }
+                if field.kind == .choice {
+                    Section {
+                        Picker("Default", selection: Binding<UUID?>(
+                            get: { field.optionItems.first { field.defaultOptionIDs.contains($0.id) }?.id },
+                            set: { field.defaultOptionIDs = $0.map { [$0] } ?? [] }
+                        )) {
+                            Text("None").tag(UUID?.none)
+                            ForEach(field.optionItems.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }) { item in
+                                Text(item.text).tag(UUID?.some(item.id))
+                            }
+                        }
+                    } footer: {
+                        Text("Pre-filled for new entries and used when logging instantly.")
+                    }
+                } else if !field.options.isEmpty {
+                    Section {
+                        FlowChips(items: field.options, selected: field.defaultOptions, wrap: true) { option in
+                            if let item = field.optionItems.first(where: { $0.text.trimmingCharacters(in: .whitespaces).lowercased() == option.lowercased() }) {
+                                field.toggleDefault(item.id)
+                            }
+                        }
+                        .padding(.vertical, 2)
+                    } header: {
+                        Text("Default")
+                    } footer: {
+                        Text("Pre-selected for new entries and used when logging instantly. Tap to select or deselect.")
+                    }
                 }
 
             case .number:
@@ -288,9 +340,7 @@ struct FieldEditorView: View {
     }
 
     private func addOption() {
-        let t = newOption.trimmingCharacters(in: .whitespaces)
-        guard !t.isEmpty else { return }
-        field.options.append(t)
+        field.addOption(newOption)
         newOption = ""
     }
 }

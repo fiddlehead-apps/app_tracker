@@ -214,7 +214,9 @@ struct FieldPicker: View {
     let eventID: UUID
 
     var body: some View {
-        if field.options.isEmpty {
+        if field.allowsMultiple, !field.options.isEmpty {
+            MultiFieldPicker(field: field, eventID: eventID)
+        } else if field.options.isEmpty {
             LabeledContent(field.name) {
                 Text("Later on iPhone")
                     .font(.caption)
@@ -236,5 +238,57 @@ struct FieldPicker: View {
             get: { store.event(eventID)?.values[field.id.uuidString]?.label ?? "" },
             set: { label in store.set(field.options.first { $0.label == label }, for: field, on: eventID) }
         )
+    }
+}
+
+/// Multiple choice: a list of options with checkmarks, any number can be picked.
+struct MultiFieldPicker: View {
+    @EnvironmentObject private var store: WatchStore
+    let field: WatchField
+    let eventID: UUID
+
+    var body: some View {
+        NavigationLink {
+            List(field.options) { option in
+                let isOn = picked.contains(option.text.lowercased())
+                Button { toggle(option) } label: {
+                    HStack {
+                        Text(option.label)
+                        Spacer(minLength: 4)
+                        Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(isOn ? PillPalette.color(for: option.label) : .secondary)
+                    }
+                }
+            }
+            .navigationTitle(field.name)
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(field.name)
+                let current = store.event(eventID)?.values[field.id.uuidString]
+                Text(current.flatMap { $0.isNone ? nil : $0.label } ?? String(localized: "None"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+        }
+    }
+
+    /// Lowercased texts of the picked options.
+    private var picked: Set<String> {
+        let text = store.event(eventID)?.values[field.id.uuidString]?.text ?? ""
+        return Set(text.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces).lowercased() })
+    }
+
+    private func toggle(_ option: WatchOption) {
+        var on = picked
+        let key = option.text.lowercased()
+        if on.contains(key) { on.remove(key) } else { on.insert(key) }
+        // Keeps the order of the options, plus anything picked on the iPhone that isn't one of them.
+        let text = store.event(eventID)?.values[field.id.uuidString]?.text ?? ""
+        let extra = text.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { item in on.contains(item.lowercased()) && !field.options.contains { $0.text.lowercased() == item.lowercased() } }
+        let chosen = field.options.map(\.text).filter { on.contains($0.lowercased()) } + extra
+        store.set(chosen.isEmpty ? nil : WatchOption(label: chosen.joined(separator: ", "), text: chosen.joined(separator: "\n")),
+                  for: field, on: eventID)
     }
 }

@@ -78,7 +78,9 @@ struct SingleProvider: AppIntentTimelineProvider {
     @MainActor
     private func entry(for configuration: SelectTrackerIntent) -> SingleEntry {
         let all = WidgetData.snapshots(limit: 1)
-        let chosen = configuration.tracker.flatMap { WidgetData.snapshots(ids: [$0.id]).first } ?? all.first
+        // A picked tracker that was hidden or deleted shows "pick a tracker" instead of
+        // quietly switching to another one, so +1 never logs somewhere unexpected.
+        let chosen = configuration.tracker.map { WidgetData.snapshots(ids: [$0.id]).first } ?? all.first
         return SingleEntry(date: Date(), tracker: chosen, hasAnyTracker: !all.isEmpty)
     }
 }

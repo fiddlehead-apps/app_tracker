@@ -235,28 +235,103 @@ struct TallyMarks: View {
 
 // MARK: - Small helpers
 
+/// A value as a colored capsule. The color comes from the text (see PillPalette):
+/// pale when not selected, filled when selected.
+struct Pill: View {
+    let text: String
+    var isOn = false
+    var small = false
+
+    var body: some View {
+        let color = PillPalette.color(for: text)
+        Text(text)
+            .font(small ? .footnote.weight(.medium) : .subheadline.weight(.medium))
+            .lineLimit(1)
+            .padding(.horizontal, small ? 8 : 12)
+            .padding(.vertical, small ? 3 : 7)
+            .foregroundStyle(isOn ? PillPalette.onFill : .primary)
+            .background(Capsule().fill(isOn ? color : color.opacity(0.24)))
+            .overlay(Capsule().strokeBorder(color.opacity(isOn ? 0 : 0.8), lineWidth: 1))
+    }
+}
+
+/// Tappable pills. `wrap` lays them out over several lines (choices, so every option and
+/// the selection stay visible); otherwise they scroll sideways (suggestions).
 struct FlowChips: View {
     let items: [String]
-    var selected: String? = nil
-    let color: Color
+    /// Selected items, compared without case.
+    var selected: [String] = []
+    var wrap = false
     let onTap: (String) -> Void
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                ForEach(items, id: \.self) { item in
-                    let isOn = item == selected
-                    Button { onTap(item) } label: {
-                        Text(item)
-                            .font(.subheadline.weight(.medium))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .foregroundStyle(isOn ? .white : .primary)
-                            .background(Capsule().fill(isOn ? color : color.opacity(0.12)))
-                    }
-                    .buttonStyle(.plain)
-                }
+        if wrap {
+            FlowLayout(spacing: 6) { chips }
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) { chips }
             }
         }
+    }
+
+    private var chips: some View {
+        let on = Set(selected.map { $0.lowercased() })
+        return ForEach(items, id: \.self) { item in
+            let isOn = on.contains(item.lowercased())
+            Button { onTap(item) } label: {
+                Pill(text: item, isOn: isOn)
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(isOn ? .isSelected : [])
+        }
+    }
+}
+
+/// Places subviews left to right and starts a new line when one doesn't fit.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 6
+    var lineSpacing: CGFloat? = nil
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = arrange(width: proposal.width ?? .infinity, subviews: subviews)
+        let width = rows.map { $0.width }.max() ?? 0
+        let height = rows.map(\.height).reduce(0, +) + CGFloat(max(0, rows.count - 1)) * (lineSpacing ?? spacing)
+        return CGSize(width: proposal.width.map { min($0, width) } ?? width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in arrange(width: bounds.width, subviews: subviews) {
+            var x = bounds.minX
+            for (index, size) in row.items {
+                subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+            y += row.height + (lineSpacing ?? spacing)
+        }
+    }
+
+    private struct Row {
+        var items: [(Int, CGSize)] = []
+        var width: CGFloat = 0
+        var height: CGFloat = 0
+    }
+
+    private func arrange(width: CGFloat, subviews: Subviews) -> [Row] {
+        var rows: [Row] = [], row = Row()
+        for (index, view) in subviews.enumerated() {
+            var size = view.sizeThatFits(.unspecified)
+            size.width = min(size.width, width)
+            let needed = row.items.isEmpty ? size.width : row.width + spacing + size.width
+            if needed > width, !row.items.isEmpty {
+                rows.append(row)
+                row = Row()
+            }
+            row.width = row.items.isEmpty ? size.width : row.width + spacing + size.width
+            row.height = max(row.height, size.height)
+            row.items.append((index, size))
+        }
+        if !row.items.isEmpty { rows.append(row) }
+        return rows
     }
 }
