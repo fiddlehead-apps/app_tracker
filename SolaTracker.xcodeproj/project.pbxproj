@@ -65,12 +65,110 @@
 		AA0000000000000000000115 /* SolaTrackerWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = SolaTrackerWidget.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		AA0000000000000000000C01 /* Exceptions for "SolaTracker" folder in "SolaTracker" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				README.md,
+				Views/README.md,
+			);
+			target = AA0000000000000000000601 /* SolaTracker */;
+		};
+		AA0000000000000000000C02 /* Exceptions for "Shared" folder in "SolaTracker" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				README.md,
+			);
+			target = AA0000000000000000000601 /* SolaTracker */;
+		};
+		AA0000000000000000000C03 /* Exceptions for "Shared" folder in "SolaTrackerWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				README.md,
+			);
+			target = AA0000000000000000000602 /* SolaTrackerWidgetExtension */;
+		};
+		AA0000000000000000000C04 /* Exceptions for "SolaTrackerWidget" folder in "SolaTrackerWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				README.md,
+			);
+			target = AA0000000000000000000602 /* SolaTrackerWidgetExtension */;
+		};
+		AA0000000000000000000C05 /* Exceptions for "WatchSync" folder in "SolaTracker" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				README.md,
+			);
+			target = AA0000000000000000000601 /* SolaTracker */;
+		};
+		AA0000000000000000000C06 /* Exceptions for "WatchSync" folder in "SolaTrackerWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				README.md,
+			);
+			target = AA0000000000000000000602 /* SolaTrackerWidgetExtension */;
+		};
+		AA0000000000000000000C07 /* Exceptions for "WatchSync" folder in "SolaTrackerWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				README.md,
+			);
+			target = AA0000000000000000000603 /* SolaTrackerWatch */;
+		};
+		AA0000000000000000000C08 /* Exceptions for "SolaTrackerWatch" folder in "SolaTrackerWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				README.md,
+			);
+			target = AA0000000000000000000603 /* SolaTrackerWatch */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		AA0000000000000000000201 /* SolaTracker */ = {isa = PBXFileSystemSynchronizedRootGroup; path = SolaTracker; sourceTree = "<group>"; };
-		AA0000000000000000000202 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
-		AA0000000000000000000203 /* SolaTrackerWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; path = SolaTrackerWidget; sourceTree = "<group>"; };
-		AA0000000000000000000204 /* WatchSync */ = {isa = PBXFileSystemSynchronizedRootGroup; path = WatchSync; sourceTree = "<group>"; };
-		AA0000000000000000000205 /* SolaTrackerWatch */ = {isa = PBXFileSystemSynchronizedRootGroup; path = SolaTrackerWatch; sourceTree = "<group>"; };
+		AA0000000000000000000201 /* SolaTracker */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				AA0000000000000000000C01 /* Exceptions for "SolaTracker" folder in "SolaTracker" target */,
+			);
+			path = SolaTracker;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000202 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				AA0000000000000000000C02 /* Exceptions for "Shared" folder in "SolaTracker" target */,
+				AA0000000000000000000C03 /* Exceptions for "Shared" folder in "SolaTrackerWidgetExtension" target */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000203 /* SolaTrackerWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				AA0000000000000000000C04 /* Exceptions for "SolaTrackerWidget" folder in "SolaTrackerWidgetExtension" target */,
+			);
+			path = SolaTrackerWidget;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000204 /* WatchSync */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				AA0000000000000000000C05 /* Exceptions for "WatchSync" folder in "SolaTracker" target */,
+				AA0000000000000000000C06 /* Exceptions for "WatchSync" folder in "SolaTrackerWidgetExtension" target */,
+				AA0000000000000000000C07 /* Exceptions for "WatchSync" folder in "SolaTrackerWatch" target */,
+			);
+			path = WatchSync;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000205 /* SolaTrackerWatch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				AA0000000000000000000C08 /* Exceptions for "SolaTrackerWatch" folder in "SolaTrackerWatch" target */,
+			);
+			path = SolaTrackerWatch;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
