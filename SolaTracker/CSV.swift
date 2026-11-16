@@ -35,7 +35,7 @@ enum CSV {
         var rows = [baseColumns + fieldColumns]
         let entries = ((try? context.fetch(FetchDescriptor<Entry>(sortBy: [SortDescriptor(\.date)]))) ?? [])
         for e in entries {
-            guard let t = e.tracker else { continue }
+            guard let t = e.tracker, !t.isHidden else { continue }
             var row = [
                 t.name,
                 dateFormatter.string(from: e.date),
