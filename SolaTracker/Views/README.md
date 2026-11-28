@@ -14,7 +14,7 @@ synchronized root group in `SolaTracker.xcodeproj/project.pbxproj`). They depend
 SwiftData models and helpers in `Shared/` (`Tracker`, `Entry`, `EntryValue`, `TrackerField`,
 `EntryFactory`, `Persistence`, `Day`, `Fmt`, `MultiValue`) and on `Palette` / `PillPalette`
 in `WatchSync/Palette.swift`, and on the parent folder's `TrackerDraft`, `FieldDraft`,
-`Templates`, `SymbolChoices`, `CSV`, `Unlock`, `onMultiTap` and `privacyCover`
+`Templates`, `SymbolChoices`, `CSV`, `Unlock`, `HiddenTrackersRow`, `passcodeNeededAlert` and `privacyCover`
 (see [../README.md](../README.md)).
 
 ## Interface
@@ -24,7 +24,7 @@ Navigation and home screen:
 - `HomeView.swift:ActiveSheet`: every sheet `HomeView` presents: `.newTracker`, `.editTracker(Tracker)`, `.newEntry(Tracker, day: Date?)`, `.editEntry(Entry)`, `.settings`. Child screens open sheets by setting a `Binding<ActiveSheet?>`.
 - `HomeView.swift:Route`: navigation destinations `.tracker(Tracker)` and `.hidden`; `showsHidden` is true for `.hidden` and for a hidden tracker.
 - `HomeView.swift:HomeView(refreshID:)`: the root screen. `refreshID` is applied as `.id(...)` to the list and detail screens so they re-run their queries.
-- `HomeView.swift:TrackerListView(hidden:sheet:toast:path:onUnlock:)`: the tracker cards, either the home list (`hidden: false`) or the hidden trackers (`hidden: true`), with a context menu for Unhide, Log with details, Log instantly, Edit tracker and Hide.
+- `HomeView.swift:TrackerListView(hidden:sheet:toast:path:onUnlock:onHide:)`: the tracker cards, either the tracker list (`hidden: false`) or the hidden trackers (`hidden: true`), with a context menu for Unhide, Log with details, Log instantly, Edit tracker and Hide. `onUnlock` and `onHide` are set only on the tracker list; `onUnlock` adds the `HiddenTrackersRow` after the cards, or at the bottom of the empty state.
 
 Tracker detail:
 
@@ -45,12 +45,12 @@ Logging and editing:
 - `TrackerEditorView.swift:TrackerEditorView(tracker:draft:onDone:)`: create (`tracker == nil`) or edit a tracker through a `TrackerDraft`. `onDone(Bool)` is called after save, cancel or delete; `true` means the user confirmed deletion.
 - `TrackerEditorView.swift:FieldEditorView(field:color:)`: edits one `FieldDraft`: name, type, options, unit, default value, timeline aggregate.
 - `NewTrackerView.swift:NewTrackerView`: the template gallery with search. Picking a template or "Blank tracker" pushes `TrackerEditorView` with a prefilled draft.
-- `SettingsView.swift:SettingsView(onUnlock:)`: Reorder trackers, Export/Import CSV, iCloud sync toggle, Version row.
+- `SettingsView.swift:SettingsView()`: Reorder trackers, Export/Import CSV, iCloud sync toggle, Version row.
 - `SettingsView.swift:ReorderView`: drag to reorder the visible trackers.
 
 Reusable components:
 
-- `Components.swift:Toast`, `Components.swift:ToastView(toast:onDismiss:onDetails:)`: bottom capsule with a message; dismisses itself after 5 seconds. When `toast.entry` is set it adds Undo, and Details as well if the entry's tracker has fields.
+- `Components.swift:Toast` (`message`, `entry`, `isHidden`), `Components.swift:ToastView(toast:onDismiss:onDetails:)`: bottom capsule with a message; dismisses itself after 5 seconds. When `toast.entry` is set it adds Undo, and Details as well if the entry's tracker has fields.
 - `Components.swift:TrackerCard(tracker:counts:onPlus:)`: home card with today's count, goal, tally marks, the +1 button and a 7-day `WeekStrip`.
 - `Components.swift:PlusCircle`, `Components.swift:PressableStyle`, `Components.swift:WeekStrip`, `Components.swift:TallyMarks`: the +1 button with goal-progress ring, press-scale button style, 7-day count strip, and tally marks drawn in groups of five (up to 20, then "+N").
 - `Components.swift:Pill(text:isOn:small:)`: a value shown as a capsule colored by `PillPalette.color(for:)`.
@@ -63,9 +63,10 @@ Subdirectories: none.
 ## Invariants
 
 - At most one app sheet is open at a time: all app sheets go through `HomeView.swift:HomeView.sheet` (`ActiveSheet?`), and `ActiveSheet.id` gives each case its own identity. The only exception is the system file pickers that Settings presents on top of its own sheet (`.fileExporter`, `.fileImporter` in `SettingsView.swift`).
-- Hidden trackers open only after authentication: `HomeView.swift:HomeView.unlockHidden` clears `sheet` and `toast` and sets `path = [.hidden]` only when `Unlock.run()` returns `.unlocked`. Only one prompt runs at a time (`unlocking`), and a success that arrives after the app went to the background is ignored (`lockGeneration`, incremented on `.background`). The unlock gesture is five taps with at most 1200 ms between two taps (`MultiTap` restarts its timer on every tap, `SolaTracker/Hidden.swift`), on the home date line (`TrackerListView.dateLine`, only when `onUnlock` is set) or on the Settings Version row (`SettingsView.body`).
+- Hidden trackers open only after authentication: `HomeView.swift:HomeView.unlockHidden` clears `sheet` and `toast` and sets `path = [.hidden]` only when `Unlock.run()` returns `.unlocked`. Only one prompt runs at a time (`unlocking`), and a success that arrives after the app went to the background is ignored (`lockGeneration`, incremented on `.background`). The only way in is the `HiddenTrackersRow`. When `Unlock.run()` returns `.unavailable` (no device passcode), `passcodeNeeded` shows `passcodeNeededAlert`; a cancel or failure shows nothing.
 - Going to the background re-locks: `HomeView.swift:HomeView.body` `onChange(of: scenePhase)` calls `lockHidden()` on `.background`. If the path contains a `showsHidden` route, it removes every route from that one onward and clears `sheet` and `toast`; otherwise it changes nothing.
-- Hiding a tracker from the context menu asks for confirmation first ("Hide this tracker?", `HomeView.swift:TrackerListView`).
+- Hiding a tracker asks for Face ID / Touch ID / passcode every time (`HomeView.swift:HomeView.hide`, reason "Hide this tracker"). The tracker is hidden only on `.unlocked`; `.unavailable` shows the same passcode alert as the row. It shares the `unlocking` guard with `unlockHidden`.
+- A toast about a hidden tracker (`Toast.isHidden`, set in `TrackerListView.plusTapped`) is cleared as soon as `showsHidden` turns false, so a hidden tracker's name never stays on the tracker list (`HomeView.swift:HomeView.body` `onChange(of: showsHidden)`).
 - While any hidden content is on screen and the scene is not `.active`, the navigation stack and every sheet are covered with `privacyCover(cover)` (`HomeView.swift:HomeView.body`).
 - Deleting a tracker first pops to the root and clears the toast, then deletes after 600 ms, so no screen still shows it (`HomeView.swift:HomeView.delete`). `TrackerEditorView` never deletes the tracker itself; it calls `onDone(true)` and the presenter deletes it (`TrackerEditorView.swift:TrackerEditorView.body` confirmation dialog).
 - A replaced toast's timer must not close its successor: `onDismiss` clears `toast` only if `self.toast?.id == toast.id` (`HomeView.swift:HomeView.body`).

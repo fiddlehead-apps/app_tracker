@@ -43,12 +43,14 @@ struct HomeView: View {
     @State private var unlocking = false
     /// Counts trips to the background. An unlock that finishes after one is ignored.
     @State private var lockGeneration = 0
+    @State private var passcodeNeeded = false
 
     var body: some View {
         // Keeps hidden trackers out of the app switcher.
         let cover = scenePhase != .active && showsHidden
         NavigationStack(path: $path) {
-            TrackerListView(hidden: false, sheet: $sheet, toast: $toast, path: $path, onUnlock: unlockHidden)
+            TrackerListView(hidden: false, sheet: $sheet, toast: $toast, path: $path,
+                            onUnlock: unlockHidden, onHide: hide)
                 .id(refreshID)
                 .navigationTitle("Sola Tracker")
                 .toolbar {
@@ -94,7 +96,7 @@ struct HomeView: View {
                     EntryFormView(tracker: tracker, entry: entry, day: nil)
                 }
             case .settings:
-                SettingsView(onUnlock: unlockHidden)
+                SettingsView()
             }
             }
             .privacyCover(cover)
@@ -116,6 +118,11 @@ struct HomeView: View {
         }
         .animation(.snappy, value: toast?.id)
         .privacyCover(cover)
+        .passcodeNeededAlert($passcodeNeeded)
+        .onChange(of: showsHidden) { _, shown in
+            // Swiping back out of the hidden area drops a toast about a hidden tracker.
+            if !shown, toast?.isHidden == true { toast = nil }
+        }
         .onChange(of: scenePhase) { _, phase in
             // Leaving the app locks the hidden trackers again.
             if phase == .background {
@@ -135,10 +142,27 @@ struct HomeView: View {
         Task {
             let result = await Unlock.run()
             unlocking = false
+            if result == .unavailable { passcodeNeeded = true }
             guard result == .unlocked, generation == lockGeneration else { return }
             sheet = nil
             toast = nil
             path = [.hidden]
+        }
+    }
+
+    /// Hiding asks for Face ID / Touch ID / passcode every time, so a tracker can't be
+    /// hidden on a device that couldn't open it again.
+    private func hide(_ tracker: Tracker) {
+        guard !unlocking else { return }
+        unlocking = true
+        Task {
+            let result = await Unlock.run(reason: String(localized: "Hide this tracker"))
+            unlocking = false
+            switch result {
+            case .unlocked: withAnimation { tracker.setHidden(true, in: context) }
+            case .unavailable: passcodeNeeded = true
+            case .cancelled: break
+            }
         }
     }
 
@@ -174,16 +198,18 @@ struct TrackerListView: View {
     @Binding var sheet: ActiveSheet?
     @Binding var toast: Toast?
     @Binding var path: [Route]
+    /// Set on the tracker list only: opens the hidden trackers (the Hidden row) and hides a tracker.
     var onUnlock: (() -> Void)?
-    @State private var hideCandidate: Tracker?
+    var onHide: ((Tracker) -> Void)?
 
     init(hidden: Bool, sheet: Binding<ActiveSheet?>, toast: Binding<Toast?>, path: Binding<[Route]>,
-         onUnlock: (() -> Void)? = nil) {
+         onUnlock: (() -> Void)? = nil, onHide: ((Tracker) -> Void)? = nil) {
         self.hidden = hidden
         _sheet = sheet
         _toast = toast
         _path = path
         self.onUnlock = onUnlock
+        self.onHide = onHide
         _trackers = Query(Tracker.list(hidden: hidden))
         let since = Day.add(-6, to: Date())
         _recent = Query(filter: #Predicate<Entry> { $0.date >= since })
@@ -211,6 +237,14 @@ struct TrackerListView: View {
                     Button("Create a tracker") { sheet = .newTracker }
                         .buttonStyle(.borderedProminent)
                 }
+                .safeAreaInset(edge: .bottom) {
+                    if let onUnlock {
+                        HiddenTrackersRow(action: onUnlock)
+                            .padding(.horizontal, 16)
+                            .padding(.bottom, 8)
+                    }
+                }
+                .background(Color(.systemGroupedBackground))
             } else {
                 ScrollView {
                     LazyVStack(spacing: 10) {
@@ -232,12 +266,16 @@ struct TrackerListView: View {
                                     Button { sheet = .editTracker(tracker) } label: {
                                         Label("Edit tracker", systemImage: "slider.horizontal.3")
                                     }
-                                    if !hidden {
-                                        Button { hideCandidate = tracker } label: {
+                                    if let onHide {
+                                        Button { onHide(tracker) } label: {
                                             Label("Hide", systemImage: "eye.slash")
                                         }
                                     }
                                 }
+                        }
+                        if let onUnlock {
+                            HiddenTrackersRow(action: onUnlock)
+                                .padding(.top, 6)
                         }
                         if hidden {
                             Text("Hidden trackers don't show up on the home screen, in widgets, in Shortcuts, on Apple Watch or in CSV exports. Touch and hold one to unhide it.")
@@ -254,32 +292,14 @@ struct TrackerListView: View {
                 .background(Color(.systemGroupedBackground))
             }
         }
-        .confirmationDialog("Hide this tracker?", isPresented: Binding(get: { hideCandidate != nil },
-                                                                         set: { if !$0 { hideCandidate = nil } }),
-                            titleVisibility: .visible, presenting: hideCandidate) { t in
-            Button("Hide “\(t.name)”") {
-                withAnimation { t.setHidden(true, in: context) }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("It disappears from this list, the widgets and Apple Watch, and only shows up in the hidden trackers.")
-        }
     }
 
-    @ViewBuilder private var dateLine: some View {
-        let text = Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+    private var dateLine: some View {
+        Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 4)
-        if let onUnlock {
-            // Tapping the date five times asks for Face ID / Touch ID and opens the hidden trackers.
-            text
-                .contentShape(.rect)
-                .onMultiTap(5, window: .milliseconds(1200), reached: onUnlock)
-        } else {
-            text
-        }
     }
 
     @ViewBuilder private func card(_ tracker: Tracker, counts: [Date: Int]) -> some View {
@@ -303,7 +323,7 @@ struct TrackerListView: View {
             sheet = .newEntry(tracker, day: nil)
         case .quick:
             let entry = EntryFactory.quickLog(tracker, in: context)
-            toast = Toast(message: String(localized: "Logged \(tracker.name)"), entry: entry)
+            toast = Toast(message: String(localized: "Logged \(tracker.name)"), entry: entry, isHidden: tracker.isHidden)
         }
     }
 }

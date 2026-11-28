@@ -25,6 +25,7 @@
 "Amount" = "Amount";
 "App" = "App";
 "Ask for details" = "Ask for details";
+"Asks for Face ID, Touch ID or your passcode." = "Asks for Face ID, Touch ID or your passcode.";
 "Average" = "Average";
 "Average per day" = "Average per day";
 "Beer" = "Beer";
@@ -91,11 +92,12 @@
 "Guided" = "Guided";
 "Headache" = "Headache";
 "Health" = "Health";
+"Hidden" = "Hidden";
 "Hidden trackers" = "Hidden trackers";
 "Hidden trackers don't show up on the home screen, in widgets, in Shortcuts, on Apple Watch or in CSV exports. Touch and hold one to unhide it." = "Hidden trackers don't show up on the home screen, in widgets, in Shortcuts, on Apple Watch or in CSV exports. Touch and hold one to unhide it.";
+"Hidden trackers need a passcode" = "Hidden trackers need a passcode";
 "Hide" = "Hide";
-"Hide this tracker?" = "Hide this tracker?";
-"Hide “%@”" = "Hide “%@”";
+"Hide this tracker" = "Hide this tracker";
 "Hours" = "Hours";
 "Hours and minutes." = "Hours and minutes.";
 "Hunger" = "Hunger";
@@ -108,7 +110,6 @@
 "Instrument" = "Instrument";
 "Instrument practice" = "Instrument practice";
 "Intensity" = "Intensity";
-"It disappears from this list, the widgets and Apple Watch, and only shows up in the hidden trackers." = "It disappears from this list, the widgets and Apple Watch, and only shows up in the hidden trackers.";
 "Its values in %lld entries are deleted when you save." = "Its values in %lld entries are deleted when you save.";
 "Journaling" = "Journaling";
 "Just counts" = "Just counts";
@@ -193,6 +194,7 @@
 "Search templates" = "Search templates";
 "Selected" = "Selected";
 "Series" = "Series";
+"Set a passcode in Settings > Face ID & Passcode. Trackers you hid earlier show up again once a passcode is set." = "Set a passcode in Settings > Face ID & Passcode. Trackers you hid earlier show up again once a passcode is set.";
 "Set to 0 for no default." = "Set to 0 for no default.";
 "Settings" = "Settings";
 "Shopping" = "Shopping";

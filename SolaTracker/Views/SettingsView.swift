@@ -7,7 +7,6 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Query(Tracker.visible) private var trackers: [Tracker]
-    var onUnlock: () -> Void = {}
 
     @State private var exportDoc: CSVDocument?
     @State private var showExporter = false
@@ -69,12 +68,9 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    // Tapping this row five times asks for Face ID / Touch ID and opens the hidden trackers.
                     LabeledContent("Version") {
                         Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
                     }
-                    .contentShape(.rect)
-                    .onMultiTap(5, window: .milliseconds(1200), reached: onUnlock)
                 }
             }
             .navigationTitle("Settings")

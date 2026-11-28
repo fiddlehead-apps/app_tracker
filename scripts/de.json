@@ -232,9 +232,6 @@
 "today":"heute",
 "Hidden trackers":"Versteckte Tracker",
 "Hidden trackers don't show up on the home screen, in widgets, in Shortcuts, on Apple Watch or in CSV exports. Touch and hold one to unhide it.":"Versteckte Tracker erscheinen nicht auf dem Startbildschirm, in Widgets, in Kurzbefehlen, auf der Apple Watch oder in CSV-Exporten. Halte einen gedrückt, um ihn wieder einzublenden.",
-"Hide this tracker?":"Diesen Tracker verstecken?",
-"Hide “%@”":"„%@“ verstecken",
-"It disappears from this list, the widgets and Apple Watch, and only shows up in the hidden trackers.":"Er verschwindet aus dieser Liste, den Widgets und von der Apple Watch und erscheint nur noch bei den versteckten Trackern.",
 "No hidden trackers":"Keine versteckten Tracker",
 "Show hidden trackers":"Versteckte Tracker anzeigen",
 "Touch and hold a tracker on the home screen and choose Hide.":"Halte auf dem Startbildschirm einen Tracker gedrückt und wähle „Verstecken“.",
@@ -278,5 +275,10 @@
 "Renaming an option also renames it in earlier entries.":"Wenn du eine Option umbenennst, ändert sich auch der Name in früheren Einträgen.",
 "Show more":"Mehr anzeigen",
 "Showing %lld of %lld":"%lld von %lld angezeigt",
-"Two fields are called “%@”. Give each field its own name.":"Zwei Felder heißen „%@“. Gib jedem Feld einen eigenen Namen."
+"Two fields are called “%@”. Give each field its own name.":"Zwei Felder heißen „%@“. Gib jedem Feld einen eigenen Namen.",
+"Hidden":"Ausgeblendet",
+"Asks for Face ID, Touch ID or your passcode.":"Fragt nach Face ID, Touch ID oder deinem Code.",
+"Hide this tracker":"Diesen Tracker ausblenden",
+"Hidden trackers need a passcode":"Ausgeblendete Tracker brauchen einen Code",
+"Set a passcode in Settings > Face ID & Passcode. Trackers you hid earlier show up again once a passcode is set.":"Lege unter Einstellungen > Face ID & Code einen Code fest. Tracker, die du früher ausgeblendet hast, erscheinen wieder, sobald ein Code festgelegt ist."
 }

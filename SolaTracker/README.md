@@ -48,9 +48,10 @@ payload types (`WatchContext`, `WatchEvent`, `WatchKeys`, `WatchCoding`) and `Pa
 - `Templates.swift:TrackerTemplate`: a template with an `id`, a `Category` (`health`, `fitness`, `mind`, `learning`, `everyday`) and a `summary`.
 - `Templates.swift:FieldTemplate`: one field of a template.
 - `Templates.swift:SymbolChoices.all`: the SF Symbols offered in the icon picker.
-- `Hidden.swift:Unlock.run() async -> Unlock.Result` (`unlocked`, `cancelled`, `unavailable`): Face ID / Touch ID with the device passcode as fallback.
+- `Hidden.swift:Unlock.run(reason:) async -> Unlock.Result` (`unlocked`, `cancelled`, `unavailable`): Face ID / Touch ID with the device passcode as fallback. `reason` defaults to "Show hidden trackers".
 - `Hidden.swift:Tracker.setHidden(_:in:)`, `@MainActor`: hides or unhides a tracker. An unhidden tracker gets `order` one above the highest of all trackers, so it lands at the end of the list.
-- `Hidden.swift:MultiTap`, used through `View.onMultiTap(_:window:single:reached:)`: counts quick successive taps.
+- `Hidden.swift:HiddenTrackersRow(action:)`: the "Hidden" row at the end of the tracker list, styled as a plain cell; VoiceOver label "Hidden trackers".
+- `Hidden.swift:View.passcodeNeededAlert(_:)`: the one alert for a device without a passcode.
 - `Hidden.swift:View.privacyCover(_:)`: covers the screen so hidden trackers don't show in the app switcher.
 - `WatchBridge.swift:WatchBridge.shared` (`@MainActor`, `WCSessionDelegate`), with `start()`, `schedulePush()`, `pushContext()`, `makeContext() -> WatchContext` and `apply(_: WatchEvent)`.
 - `DemoData.swift:DemoData.seedIfRequested(in:)`, `@MainActor`, `#if DEBUG` only: sample trackers for App Store screenshots.
@@ -94,7 +95,7 @@ payload types (`WatchContext`, `WatchEvent`, `WatchKeys`, `WatchCoding`) and `Pa
   - Values that don't convert keep their text.
 - `Templates.swift:Templates.all` is a computed property, so template names are built in the current language each time it is read.
 - `Hidden.swift:Unlock.run` returns `.unavailable` only when `canEvaluatePolicy(.deviceOwnerAuthentication)` fails with `LAError.passcodeNotSet`. Any other evaluation error, a cancel and a failed match all return `.cancelled`, which callers keep silent.
-- `Hidden.swift:MultiTap`: reaching `count` taps runs `reached` and resets the count. `single` runs only if the taps stop after 1 or 2, once `window` has passed.
+- `Hidden.swift:HiddenTrackersRow` never depends on the data: no count, no badge, the same look whether or not anything is hidden.
 - Watch bridge (`WatchBridge.swift:WatchBridge`):
   - `start()` is idempotent: it returns early if the session's `delegate` is already set.
   - `pushContext()` sends only when the session is activated, the watch is paired and the watch app is installed.

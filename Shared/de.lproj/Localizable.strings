@@ -25,6 +25,7 @@
 "Amount" = "Menge";
 "App" = "App";
 "Ask for details" = "Details abfragen";
+"Asks for Face ID, Touch ID or your passcode." = "Fragt nach Face ID, Touch ID oder deinem Code.";
 "Average" = "Durchschnitt";
 "Average per day" = "Durchschnitt pro Tag";
 "Beer" = "Bier";
@@ -91,11 +92,12 @@
 "Guided" = "Geführt";
 "Headache" = "Kopfschmerzen";
 "Health" = "Gesundheit";
+"Hidden" = "Ausgeblendet";
 "Hidden trackers" = "Versteckte Tracker";
 "Hidden trackers don't show up on the home screen, in widgets, in Shortcuts, on Apple Watch or in CSV exports. Touch and hold one to unhide it." = "Versteckte Tracker erscheinen nicht auf dem Startbildschirm, in Widgets, in Kurzbefehlen, auf der Apple Watch oder in CSV-Exporten. Halte einen gedrückt, um ihn wieder einzublenden.";
+"Hidden trackers need a passcode" = "Ausgeblendete Tracker brauchen einen Code";
 "Hide" = "Verstecken";
-"Hide this tracker?" = "Diesen Tracker verstecken?";
-"Hide “%@”" = "„%@“ verstecken";
+"Hide this tracker" = "Diesen Tracker ausblenden";
 "Hours" = "Stunden";
 "Hours and minutes." = "Stunden und Minuten.";
 "Hunger" = "Hunger";
@@ -108,7 +110,6 @@
 "Instrument" = "Instrument";
 "Instrument practice" = "Instrument geübt";
 "Intensity" = "Intensität";
-"It disappears from this list, the widgets and Apple Watch, and only shows up in the hidden trackers." = "Er verschwindet aus dieser Liste, den Widgets und von der Apple Watch und erscheint nur noch bei den versteckten Trackern.";
 "Its values in %lld entries are deleted when you save." = "Seine Werte in %lld Einträgen werden beim Sichern gelöscht.";
 "Journaling" = "Tagebuch";
 "Just counts" = "Zählt nur";
@@ -193,6 +194,7 @@
 "Search templates" = "Vorlagen durchsuchen";
 "Selected" = "Ausgewählt";
 "Series" = "Reihe";
+"Set a passcode in Settings > Face ID & Passcode. Trackers you hid earlier show up again once a passcode is set." = "Lege unter Einstellungen > Face ID & Code einen Code fest. Tracker, die du früher ausgeblendet hast, erscheinen wieder, sobald ein Code festgelegt ist.";
 "Set to 0 for no default." = "Auf 0 setzen für keinen Standardwert.";
 "Settings" = "Einstellungen";
 "Shopping" = "Shopping";

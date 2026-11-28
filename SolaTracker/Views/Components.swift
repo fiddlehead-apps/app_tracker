@@ -7,6 +7,8 @@ struct Toast: Identifiable {
     let id = UUID()
     let message: String
     let entry: Entry?
+    /// About a hidden tracker: dropped as soon as the hidden area closes, so its name never shows on the tracker list.
+    var isHidden = false
 }
 
 struct ToastView: View {
