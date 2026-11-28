@@ -47,7 +47,7 @@ Wasser, Kaffee, Schlaf, Sport oder Stimmung: ein Tipp genügt. Alles bleibt auf 
 gewohnheit,wasser,kaffee,schlaf,stimmung,zähler,strichliste,tagebuch,ziel,serie,widget,watch,csv
 ```
 
-**Beschreibung / Description** (1319/4000)
+**Beschreibung / Description** (1335/4000)
 
 ```
 Sola Tracker zählt, was dir wichtig ist – schnell und ohne Schnickschnack.
@@ -69,7 +69,7 @@ DEINE DATEN BLEIBEN BEI DIR
 • Alles wird lokal auf deinem Gerät gespeichert.
 • iCloud-Synchronisierung über deine eigene iCloud – nur, wenn du sie einschaltest.
 • Kein Konto, keine Werbung, kein Tracking, keine Analyse-Tools.
-• Private Tracker lassen sich verstecken und nur mit Face ID oder Touch ID wieder anzeigen.
+• Private Tracker lassen sich ausblenden. Sie öffnen sich nur mit Face ID, Touch ID oder deinem Gerätecode.
 • CSV-Export und -Import.
 
 Sola Tracker ist kostenlos und Open Source. Den Quellcode findest du auf GitHub.
@@ -95,7 +95,7 @@ Water, coffee, sleep, workouts or mood: one tap is all it takes. Everything stay
 habit,water,coffee,sleep,mood,counter,tally,log,journal,streak,goal,widget,watch,csv,diary
 ```
 
-**Beschreibung / Description** (1186/4000)
+**Beschreibung / Description** (1199/4000)
 
 ```
 Sola Tracker counts what matters to you – quick and simple.
@@ -117,7 +117,7 @@ YOUR DATA STAYS WITH YOU
 • Everything is stored locally on your device.
 • Sync through your own iCloud – only if you turn it on.
 • No account, no ads, no tracking, no analytics.
-• Hide private trackers and show them again only with Face ID or Touch ID.
+• Hide private trackers. They open only with Face ID, Touch ID or your device passcode.
 • CSV export and import.
 
 Sola Tracker is free and open source. The source code is on GitHub.
@@ -128,13 +128,13 @@ Sola Tracker is free and open source. The source code is on GitHub.
 Anmeldedaten: keine (Haken bei „Anmeldung erforderlich“ weglassen). Kontakt: dein Name, Telefonnummer und support@fiddlehead.eu.
 
 ```
-Keine Anmeldung nötig. Zum Ausprobieren auf dem Startbildschirm „Tracker erstellen“ antippen und eine Vorlage wählen, dann +1 antippen.
+Keine Anmeldung nötig. Zum Ausprobieren in der Trackerliste „Tracker erstellen“ antippen und eine Vorlage wählen, dann +1 antippen.
 
-Versteckte Tracker (dokumentierte Datenschutzfunktion, kein verstecktes Feature): Einen Tracker gedrückt halten und „Verstecken“ wählen versteckt ihn. Fünfmal auf das Datum über den Trackern tippen (oder auf die Versionszeile in den Einstellungen) und mit Face ID / Touch ID bestätigen zeigt die versteckten Tracker an.
+Ausgeblendete Tracker (Datenschutzfunktion, wie das Album „Ausgeblendet“ in Fotos): Einen Tracker gedrückt halten und „Ausblenden“ wählen blendet ihn nach Face ID / Touch ID / Gerätecode aus. Die Zeile „Ausgeblendet“ am Ende der Trackerliste ist immer sichtbar; antippen und mit Face ID / Touch ID / Gerätecode bestätigen zeigt die ausgeblendeten Tracker. Ohne Gerätecode erklärt ein Hinweis, dass einer nötig ist.
 
 iCloud-Sync ist standardmäßig aus und wird in den Einstellungen eingeschaltet. Die Apple-Watch-App spricht direkt mit dem iPhone (WatchConnectivity).
 
-English: No sign-in needed. Tap "Create a tracker" and pick a template, then tap +1. Hidden trackers (a documented privacy feature): touching and holding a tracker and choosing Hide hides it; tapping the date above the trackers five times and confirming with Face ID / Touch ID shows hidden trackers. iCloud sync is off by default and can be turned on in Settings.
+English: No sign-in needed. Tap "Create a tracker" and pick a template, then tap +1. Hidden trackers (a privacy feature, like the Hidden album in Photos): touch and hold a tracker and choose Hide, then confirm with Face ID / Touch ID / passcode. The "Hidden" row at the end of the tracker list is always visible; tap it and confirm with Face ID / Touch ID / passcode to see hidden trackers. Without a device passcode, a message explains that one is needed. iCloud sync is off by default and can be turned on in Settings.
 ```
 
 ## Screenshots

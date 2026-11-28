@@ -19,7 +19,7 @@ in `WatchSync/Palette.swift`, and on the parent folder's `TrackerDraft`, `FieldD
 
 ## Interface
 
-Navigation and home screen:
+Navigation and tracker list:
 
 - `HomeView.swift:ActiveSheet`: every sheet `HomeView` presents: `.newTracker(hidden: Bool)`, `.editTracker(Tracker)`, `.newEntry(Tracker, day: Date?)`, `.editEntry(Entry)`, `.settings`. Child screens open sheets by setting a `Binding<ActiveSheet?>`.
 - `HomeView.swift:Route`: navigation destinations `.tracker(Tracker)` and `.hidden`; `showsHidden` is true for `.hidden` and for a hidden tracker.

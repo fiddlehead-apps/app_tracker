@@ -95,7 +95,7 @@
 "Health" = "Gesundheit";
 "Hidden" = "Ausgeblendet";
 "Hidden trackers" = "Ausgeblendete Tracker";
-"Hidden trackers don't show up on the home screen, in widgets, in Shortcuts, on Apple Watch or in CSV exports. Touch and hold one to unhide it." = "Versteckte Tracker erscheinen nicht auf dem Startbildschirm, in Widgets, in Kurzbefehlen, auf der Apple Watch oder in CSV-Exporten. Halte einen gedrückt, um ihn wieder einzublenden.";
+"Hidden trackers don't show up in your tracker list, in widgets, in Shortcuts suggestions, on Apple Watch or in the CSV export. They open only with Face ID, Touch ID or your device passcode. Touch and hold one to unhide it." = "Ausgeblendete Tracker erscheinen nicht in deiner Trackerliste, in Widgets, in Kurzbefehl-Vorschlägen, auf der Apple Watch oder im CSV-Export. Sie öffnen sich nur mit Face ID, Touch ID oder deinem Gerätecode. Halte einen gedrückt, um ihn einzublenden.";
 "Hidden trackers need a passcode" = "Ausgeblendete Tracker brauchen einen Code";
 "Hide" = "Ausblenden";
 "Hide this tracker" = "Diesen Tracker ausblenden";
@@ -105,7 +105,7 @@
 "Icon" = "Symbol";
 "Import" = "Import";
 "Import CSV" = "CSV importieren";
-"Import reads files in the same format as the export: trackers are matched by name, missing trackers and fields are created, and rows you already have are skipped. Hidden trackers aren't exported." = "Der Import liest Dateien im selben Format wie der Export: Tracker werden über den Namen zugeordnet, fehlende Tracker und Felder angelegt und bereits vorhandene Zeilen übersprungen. Versteckte Tracker werden nicht exportiert.";
+"Import reads files in the same format as the export: trackers are matched by name, missing trackers and fields are created, and rows you already have are skipped. Hidden trackers aren't exported." = "Der Import liest Dateien im selben Format wie der Export: Tracker werden über den Namen zugeordnet, fehlende Tracker und Felder angelegt und bereits vorhandene Zeilen übersprungen. Ausgeblendete Tracker werden nicht exportiert.";
 "Imported" = "Importiert";
 "Include time" = "Uhrzeit angeben";
 "Instrument" = "Instrument";
@@ -282,7 +282,7 @@
 "You can add the rest later on your iPhone." = "Den Rest kannst du später am iPhone ergänzen.";
 "Your first four trackers, each with a +1 button." = "Deine ersten vier Tracker, jeweils mit +1-Taste.";
 "Your trackers and entries stay on this device either way. Before deleting, turn off iCloud sync on your other devices." = "Deine Tracker und Einträge bleiben in jedem Fall auf diesem Gerät. Schalte vor dem Löschen den iCloud-Sync auf deinen anderen Geräten aus.";
-"Your trackers and entries sync through your private iCloud database to your devices signed in to the same Apple Account." = "Deine Tracker und Einträge werden über deine private iCloud-Datenbank mit deinen Geräten abgeglichen, die mit demselben Apple Account angemeldet sind.";
+"Your trackers and entries sync through your private iCloud database to your devices signed in to the same Apple Account. Hidden trackers are hidden on all of them, and each device opens them with its own passcode." = "Deine Tracker und Einträge werden über deine private iCloud-Datenbank mit deinen Geräten abgeglichen, die mit demselben Apple Account angemeldet sind. Ausgeblendete Tracker sind auf all diesen Geräten ausgeblendet, und jedes öffnet sie mit seinem eigenen Code.";
 "iCloud is restricted on this device." = "iCloud ist auf diesem Gerät eingeschränkt.";
 "iCloud isn’t available right now. Try again later." = "iCloud ist gerade nicht erreichbar. Versuch es später noch einmal.";
 "iCloud sync" = "iCloud-Sync";

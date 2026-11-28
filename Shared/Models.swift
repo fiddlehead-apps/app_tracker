@@ -103,7 +103,7 @@ final class Tracker {
     var dailyGoal: Int = 0
     var templateKey: String = ""
     var createdAt: Date = Date()
-    /// Hidden trackers only show up behind Face ID, not on the home screen, in widgets or on the watch.
+    /// Hidden trackers only show up behind Face ID / Touch ID / passcode, not in the tracker list, in widgets or on the watch.
     var isHidden: Bool = false
 
     @Relationship(deleteRule: .cascade, inverse: \TrackerField.tracker)

@@ -95,7 +95,7 @@
 "Health" = "Health";
 "Hidden" = "Hidden";
 "Hidden trackers" = "Hidden trackers";
-"Hidden trackers don't show up on the home screen, in widgets, in Shortcuts, on Apple Watch or in CSV exports. Touch and hold one to unhide it." = "Hidden trackers don't show up on the home screen, in widgets, in Shortcuts, on Apple Watch or in CSV exports. Touch and hold one to unhide it.";
+"Hidden trackers don't show up in your tracker list, in widgets, in Shortcuts suggestions, on Apple Watch or in the CSV export. They open only with Face ID, Touch ID or your device passcode. Touch and hold one to unhide it." = "Hidden trackers don't show up in your tracker list, in widgets, in Shortcuts suggestions, on Apple Watch or in the CSV export. They open only with Face ID, Touch ID or your device passcode. Touch and hold one to unhide it.";
 "Hidden trackers need a passcode" = "Hidden trackers need a passcode";
 "Hide" = "Hide";
 "Hide this tracker" = "Hide this tracker";
@@ -282,7 +282,7 @@
 "You can add the rest later on your iPhone." = "You can add the rest later on your iPhone.";
 "Your first four trackers, each with a +1 button." = "Your first four trackers, each with a +1 button.";
 "Your trackers and entries stay on this device either way. Before deleting, turn off iCloud sync on your other devices." = "Your trackers and entries stay on this device either way. Before deleting, turn off iCloud sync on your other devices.";
-"Your trackers and entries sync through your private iCloud database to your devices signed in to the same Apple Account." = "Your trackers and entries sync through your private iCloud database to your devices signed in to the same Apple Account.";
+"Your trackers and entries sync through your private iCloud database to your devices signed in to the same Apple Account. Hidden trackers are hidden on all of them, and each device opens them with its own passcode." = "Your trackers and entries sync through your private iCloud database to your devices signed in to the same Apple Account. Hidden trackers are hidden on all of them, and each device opens them with its own passcode.";
 "iCloud is restricted on this device." = "iCloud is restricted on this device.";
 "iCloud isn’t available right now. Try again later." = "iCloud isn’t available right now. Try again later.";
 "iCloud sync" = "iCloud sync";

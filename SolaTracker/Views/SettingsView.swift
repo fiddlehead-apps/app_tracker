@@ -105,7 +105,7 @@ struct SettingsView: View {
         } else if syncOn != Persistence.isCloudEnabled {
             Text(syncOn ? "Sync starts when you close Settings." : "Sync stops when you close Settings. Your data stays on this device.")
         } else if syncOn {
-            Text("Your trackers and entries sync through your private iCloud database to your devices signed in to the same Apple Account.")
+            Text("Your trackers and entries sync through your private iCloud database to your devices signed in to the same Apple Account. Hidden trackers are hidden on all of them, and each device opens them with its own passcode.")
         } else {
             Text("Off: everything stays on this device. Turn it on to sync your trackers and entries through your private iCloud database to your other devices.")
         }

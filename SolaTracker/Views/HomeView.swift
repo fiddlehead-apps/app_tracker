@@ -207,11 +207,11 @@ struct HomeView: View {
     }
 }
 
-/// The list of tracker cards, either the home screen or the hidden trackers.
+/// The list of tracker cards, either the tracker list or the hidden trackers.
 /// Separate so it can be re-created to re-run its queries.
 struct TrackerListView: View {
     @Environment(\.modelContext) private var context
-    /// Trackers open on the first tap. Touch and hold offers "Hide" on the home screen
+    /// Trackers open on the first tap. Touch and hold offers "Hide" on the tracker list
     /// and "Unhide" in the hidden trackers.
     let hidden: Bool
     @Query private var trackers: [Tracker]
@@ -305,7 +305,7 @@ struct TrackerListView: View {
                                 .padding(.top, 6)
                         }
                         if hidden {
-                            Text("Hidden trackers don't show up on the home screen, in widgets, in Shortcuts, on Apple Watch or in CSV exports. Touch and hold one to unhide it.")
+                            Text("Hidden trackers don't show up in your tracker list, in widgets, in Shortcuts suggestions, on Apple Watch or in the CSV export. They open only with Face ID, Touch ID or your device passcode. Touch and hold one to unhide it.")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)

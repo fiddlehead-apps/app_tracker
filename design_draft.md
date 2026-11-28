@@ -1,7 +1,7 @@
 # Visible Entry to Hidden Trackers
 
 *   **Author:** Christoph Schneider
-*   **Status:** Draft
+*   **Status:** Implemented (stages 1–4)
 *   **Date:** 2026-11-27
 
 --------------------------------------------------------------------------------
@@ -91,6 +91,49 @@ The former open questions, all settled by the author:
 *   **Unsaved input on going to the background.** Losing it is accepted, as today.
 *   **iCloud.** Settings gets one line saying hidden status syncs over iCloud and each device unlocks with its own passcode.
 *   **Verification.** A manual checklist run on the simulator, no new test target.
+
+
+## Verification Checklist
+
+Run on a device or simulator, in English and German, with `-demoData YES` for sample data. The simulator has no passcode until Face ID is enrolled (Features > Face ID > Enrolled), so it covers both the passcode and the no-passcode cases.
+
+**The row**
+
+1. The tracker list ends with a grey "Hidden" row (eye-slash, chevron). It looks the same with zero and with several hidden trackers. It does not appear on the hidden screen.
+2. Delete or hide every tracker: the empty list still shows "Nothing to track yet", with the Hidden row at the bottom.
+3. The date above the trackers and the Version row in Settings do nothing when tapped five times.
+4. VoiceOver reads the row as "Hidden trackers, button" with the hint "Asks for Face ID, Touch ID or your passcode."
+
+**Unlocking**
+
+5. With Face ID enrolled: tapping the row asks for Face ID every time, also when nothing is hidden. Success opens "Hidden trackers"; cancel or a failed match shows nothing.
+6. Tapping the row twice quickly shows only one prompt.
+7. Without a passcode (Face ID not enrolled): tapping the row shows "Hidden trackers need a passcode". Choosing Hide on a tracker shows the same alert, and the tracker stays visible.
+8. Going to the background while on the hidden screen, a hidden tracker's detail, or a sheet opened from them returns to the tracker list. The app switcher shows a blank screen.
+
+**Hiding and unhiding**
+
+9. Hide asks for Face ID every time. After success the tracker leaves the list, the widgets and the watch. Cancel leaves it visible.
+10. Unhide in the hidden list's menu, or in a hidden tracker's detail view, shows "Moved to your tracker list", stays on the hidden list, and puts the tracker at the end of the tracker list.
+11. +1 on a hidden quick-log tracker, then swipe back to the tracker list: the "Logged …" toast disappears immediately.
+
+**The hidden screen**
+
+12. "+" and, on an empty hidden screen, "Create a hidden tracker" open "New hidden tracker". The editor shows the note that the tracker will be hidden.
+13. Save a new hidden tracker: it appears only on the hidden screen. It never shows in the tracker list, in the widgets' tracker picker or on the watch, not even briefly.
+14. Editing a hidden tracker keeps it hidden; editing a visible one keeps it visible.
+15. Deleting a hidden tracker from its editor lands on the hidden list, not on the tracker list. Deleting a visible tracker lands on the tracker list as before.
+16. Logging with details, editing entries and the detail view work on hidden trackers as on visible ones.
+
+**Data**
+
+17. Settings > Export CSV contains no rows of hidden trackers.
+18. Import a CSV whose tracker name matches only a hidden tracker: a new visible tracker with that name is created, the hidden tracker gets no entries, and the summary shows "New trackers: 1".
+19. With iCloud sync on, the Settings footer says hidden trackers are hidden on all devices and each device opens them with its own passcode.
+
+**Texts**
+
+20. No screen says "home screen" or (in German) "versteckt"; Hide / Unhide read "Ausblenden" / "Einblenden" in German.
 
 --------------------------------------------------------------------------------
 
