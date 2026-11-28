@@ -70,14 +70,27 @@ Two weaknesses in today's design become more visible once the feature is easy to
 *   **Immediate removal from other devices.** Widgets on other synced devices, and a watch that is offline, update when they next refresh.
 *   **A 3D flip animation.** "Flip to the back" is how to think about the feature. The hidden screen opens with a normal navigation push.
 
-## Open Questions
+## Decisions (2026-11-28)
 
-*   **Where an unhidden tracker lands.** Hidden and visible trackers can share `order` numbers today, because reordering in Settings renumbers only visible trackers. After Unhide, the tracker's position in the list is therefore undefined.
-*   **Entry points for creating a hidden tracker.** The hidden screen's toolbar "+" only, or also a button in the hidden empty state? Should the tracker editor show "This tracker will be hidden"?
-*   **The row.** Its label ("Hidden" or "Hidden trackers"; German "Versteckt" or "Ausgeblendet"), whether it scrolls as the last item or stays pinned, its style (it must not look like a tracker card) and its VoiceOver text. What the empty tracker list says when every tracker is hidden.
-*   **Unsaved input on going to the background.** Locking closes any open sheet, so a half-filled entry or a new hidden tracker is lost when you switch apps. Accept, or keep the input?
-*   **iCloud.** Hidden status syncs, so a tracker hidden on one device is hidden on all, and each device unlocks with its own passcode. Should the app say so?
-*   **Verification.** The project has no test target. Add one, or write a manual test script?
+The former open questions, all settled by the author:
+
+*   **The row.**
+    *   Label "Hidden" (German "Ausgeblendet"), as in Photos and the App Library. The hidden screen's title stays "Hidden trackers" (German "Ausgeblendete Tracker").
+    *   It is the last item of the scrolling list, after the trackers, and is not pinned.
+    *   It looks like a plain Settings cell: grey eye-slash icon, "Hidden" in secondary text, a chevron, low height. It must never look like a tracker card.
+    *   VoiceOver label "Hidden trackers", hint "Asks for Face ID, Touch ID or your passcode." Both texts are fixed.
+    *   The empty tracker list keeps "Nothing to track yet" unchanged, with the row added at the bottom. Its text never depends on whether trackers are hidden.
+    *   The date line stays but is no longer tappable.
+*   **The no-passcode message.** An alert titled "Hidden trackers need a passcode", with the message "Set a passcode in Settings > Face ID & Passcode. Trackers you hid earlier show up again once a passcode is set." and an OK button only. Opening Hidden and choosing Hide show the same alert.
+*   **German wording.** Use the iOS terms throughout: Ausblenden / Einblenden / Ausgeblendet, replacing "Verstecken" and "Wieder einblenden".
+*   **Creating a hidden tracker.**
+    *   A "+" in the hidden screen's toolbar opens the same template gallery and editor as on the tracker list.
+    *   The hidden empty state gets a "Create a hidden tracker" button and the text "Touch and hold a tracker in your list and choose Hide, or create one here."
+    *   The gallery and editor are titled "New hidden tracker". The editor shows: "This tracker will be hidden. It won't show up in your list, widgets, Shortcuts suggestions or on Apple Watch."
+*   **Where an unhidden tracker lands.** At the end of the tracker list.
+*   **Unsaved input on going to the background.** Losing it is accepted, as today.
+*   **iCloud.** Settings gets one line saying hidden status syncs over iCloud and each device unlocks with its own passcode.
+*   **Verification.** A manual checklist run on the simulator, no new test target.
 
 --------------------------------------------------------------------------------
 
