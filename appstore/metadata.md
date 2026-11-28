@@ -4,20 +4,20 @@ Texte zum Einfügen in App Store Connect. Zeichenlimits sind geprüft (Name/Unte
 
 ## Allgemein
 
-| Feld | Wert |
-| --- | --- |
-| Bundle-ID | `eu.fiddlehead.sola.tracker` |
-| SKU | `eu.fiddlehead.sola.tracker` |
-| Plattformen | iPhone, iPad (das Projekt erlaubt iPad, siehe Hinweise), Apple Watch |
-| Primärsprache | Deutsch (weitere: Englisch) |
-| Kategorie | Gesundheit und Fitness (Health & Fitness) |
-| Zweite Kategorie | Produktivität (Productivity) |
-| Preis | Kostenlos |
-| Copyright | 2026 Christoph Schneider |
-| Support-URL | https://fiddlehead.eu/sola-tracker/support/ |
-| Marketing-URL | https://fiddlehead.eu/sola-tracker/ |
-| Datenschutz-URL | https://fiddlehead.eu/sola-tracker/privacy/ |
-| Verschlüsselung | Im Info.plist erledigt (`ITSAppUsesNonExemptEncryption = NO`) |
+| Feld             | Wert                                                                 |
+| ---------------- | -------------------------------------------------------------------- |
+| Bundle-ID        | `eu.fiddlehead.sola.tracker`                                         |
+| SKU              | `eu.fiddlehead.sola.tracker`                                         |
+| Plattformen      | iPhone, iPad (das Projekt erlaubt iPad, siehe Hinweise), Apple Watch |
+| Primärsprache    | Deutsch (weitere: Englisch)                                          |
+| Kategorie        | Gesundheit und Fitness (Health & Fitness)                            |
+| Zweite Kategorie | Produktivität (Productivity)                                         |
+| Preis            | Kostenlos                                                            |
+| Copyright        | 2026 Christoph Schneider                                             |
+| Support-URL      | https://fiddlehead.eu/sola-tracker/support/                          |
+| Marketing-URL    | https://fiddlehead.eu/sola-tracker/                                  |
+| Datenschutz-URL  | https://fiddlehead.eu/sola-tracker/privacy/                          |
+| Verschlüsselung  | Im Info.plist erledigt (`ITSAppUsesNonExemptEncryption = NO`)        |
 
 ## App-Datenschutz
 
