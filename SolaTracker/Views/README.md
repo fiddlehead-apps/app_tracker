@@ -21,14 +21,14 @@ in `WatchSync/Palette.swift`, and on the parent folder's `TrackerDraft`, `FieldD
 
 Navigation and home screen:
 
-- `HomeView.swift:ActiveSheet`: every sheet `HomeView` presents: `.newTracker`, `.editTracker(Tracker)`, `.newEntry(Tracker, day: Date?)`, `.editEntry(Entry)`, `.settings`. Child screens open sheets by setting a `Binding<ActiveSheet?>`.
+- `HomeView.swift:ActiveSheet`: every sheet `HomeView` presents: `.newTracker(hidden: Bool)`, `.editTracker(Tracker)`, `.newEntry(Tracker, day: Date?)`, `.editEntry(Entry)`, `.settings`. Child screens open sheets by setting a `Binding<ActiveSheet?>`.
 - `HomeView.swift:Route`: navigation destinations `.tracker(Tracker)` and `.hidden`; `showsHidden` is true for `.hidden` and for a hidden tracker.
 - `HomeView.swift:HomeView(refreshID:)`: the root screen. `refreshID` is applied as `.id(...)` to the list and detail screens so they re-run their queries.
 - `HomeView.swift:TrackerListView(hidden:sheet:toast:path:onUnlock:onHide:)`: the tracker cards, either the tracker list (`hidden: false`) or the hidden trackers (`hidden: true`), with a context menu for Unhide, Log with details, Log instantly, Edit tracker and Hide. `onUnlock` and `onHide` are set only on the tracker list; `onUnlock` adds the `HiddenTrackersRow` after the cards, or at the bottom of the empty state.
 
 Tracker detail:
 
-- `TrackerDetailView.swift:TrackerDetailView(tracker:sheet:)`: stats, heatmap, timeline and the entries list for one tracker.
+- `TrackerDetailView.swift:TrackerDetailView(tracker:sheet:onUnhide:)`: stats, heatmap, timeline and the entries list for one tracker.
 - `TrackerDetailView.swift:EntryRow(entry:fields:)`: one entry with its time, field values (textual values as pills) and note.
 - `TrackerDetailView.swift:StatsRow(counts:color:goal:)`: Today / This week / This month / All time counts, plus goal hits in the last 30 days and the streak when `goal > 0`.
 - `TrackerDetailView.swift:CalendarHeatmap(counts:color:selected:)`: 15 weeks of day cells, paging back to earlier weeks; tapping a day sets `selected`.
@@ -44,7 +44,7 @@ Logging and editing:
 - `EntryFormView.swift:DurationPicker(minutes:)`, `EntryFormView.swift:RatingPicker(value:color:)`: duration wheels with 5/10/15/30/60 min presets; 1 to 5 stars (tapping the selected star clears the value).
 - `TrackerEditorView.swift:TrackerEditorView(tracker:draft:onDone:)`: create (`tracker == nil`) or edit a tracker through a `TrackerDraft`. `onDone(Bool)` is called after save, cancel or delete; `true` means the user confirmed deletion.
 - `TrackerEditorView.swift:FieldEditorView(field:color:)`: edits one `FieldDraft`: name, type, options, unit, default value, timeline aggregate.
-- `NewTrackerView.swift:NewTrackerView`: the template gallery with search. Picking a template or "Blank tracker" pushes `TrackerEditorView` with a prefilled draft.
+- `NewTrackerView.swift:NewTrackerView(hidden:)`: the template gallery with search. Picking a template or "Blank tracker" pushes `TrackerEditorView` with a prefilled draft. With `hidden: true` (from the hidden screen's "+" or its "Create a hidden tracker" button) the draft has `isHidden = true`, both screens are titled "New hidden tracker", and the editor shows a note that the tracker will be hidden.
 - `SettingsView.swift:SettingsView()`: Reorder trackers, Export/Import CSV, iCloud sync toggle, Version row.
 - `SettingsView.swift:ReorderView`: drag to reorder the visible trackers.
 
@@ -68,7 +68,8 @@ Subdirectories: none.
 - Hiding a tracker asks for Face ID / Touch ID / passcode every time (`HomeView.swift:HomeView.hide`, reason "Hide this tracker"). The tracker is hidden only on `.unlocked`; `.unavailable` shows the same passcode alert as the row. It shares the `unlocking` guard with `unlockHidden`.
 - A toast about a hidden tracker (`Toast.isHidden`, set in `TrackerListView.plusTapped`) is cleared as soon as `showsHidden` turns false, so a hidden tracker's name never stays on the tracker list (`HomeView.swift:HomeView.body` `onChange(of: showsHidden)`).
 - While any hidden content is on screen and the scene is not `.active`, the navigation stack and every sheet are covered with `privacyCover(cover)` (`HomeView.swift:HomeView.body`).
-- Deleting a tracker first pops to the root and clears the toast, then deletes after 600 ms, so no screen still shows it (`HomeView.swift:HomeView.delete`). `TrackerEditorView` never deletes the tracker itself; it calls `onDone(true)` and the presenter deletes it (`TrackerEditorView.swift:TrackerEditorView.body` confirmation dialog).
+- Deleting a tracker first removes its screens from the path (`popScreens(of:)`, keeping the routes before them, so a hidden tracker's delete lands on the hidden list) and clears the toast, then deletes after 600 ms, so no screen still shows it (`HomeView.swift:HomeView.delete`).
+- Unhide in a hidden tracker's detail view (`HomeView.swift:HomeView.unhide`, passed as `onUnhide`) pops back to the hidden list, unhides, and shows the toast "Moved to your tracker list". Unhide in the hidden list's context menu shows the same toast. `TrackerEditorView` never deletes the tracker itself; it calls `onDone(true)` and the presenter deletes it (`TrackerEditorView.swift:TrackerEditorView.body` confirmation dialog).
 - A replaced toast's timer must not close its successor: `onDismiss` clears `toast` only if `self.toast?.id == toast.id` (`HomeView.swift:HomeView.body`).
 - `TrackerListView` queries `Tracker.list(hidden:)` (sorted by `order`), and entries with `date >= Day.add(-6, to: Date())` (`HomeView.swift:TrackerListView.init`). `SettingsView` and `ReorderView` query `Tracker.visible` (`SettingsView.swift:SettingsView.trackers`, `SettingsView.swift:ReorderView.trackers`).
 - The +1 button follows the tracker's `logMode`: `.form` opens `EntryFormView`, `.quick` logs at once via `EntryFactory.quickLog` and shows an undo toast (`HomeView.swift:TrackerListView.plusTapped`).
@@ -101,7 +102,7 @@ Subdirectories: none.
     - `plusTapped` and "Log instantly" call `EntryFactory.quickLog`.
     - Hide and Unhide call `Tracker.setHidden(_:in:)`, which also pushes to the watch (`SolaTracker/Hidden.swift`).
   - `HomeView.swift:HomeView.delete`: `context.delete(tracker)`.
-  - `TrackerDetailView.swift:TrackerDetailView`: Unhide calls `setHidden(false, in:)`; Delete in the entry context menu calls `EntryFactory.delete`.
+  - `TrackerDetailView.swift:TrackerDetailView`: Unhide calls `onUnhide` (`HomeView.unhide`, which calls `setHidden(false, in:)`); Delete in the entry context menu calls `EntryFactory.delete`.
   - `TrackerEditorView.swift:TrackerEditorView.body`: Save calls `TrackerDraft.apply(to:in:)` (`SolaTracker/Drafts.swift`).
   - `SettingsView.swift:ReorderView.body`: `onMove` rewrites `Tracker.order`.
 - Saves also refresh the Apple Watch indirectly: `WatchBridge.start()` observes `ModelContext.didSave` (`SolaTracker/WatchBridge.swift`).

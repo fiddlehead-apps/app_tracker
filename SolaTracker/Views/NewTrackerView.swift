@@ -4,6 +4,8 @@ import SwiftUI
 /// so names and fields can be adjusted before saving.
 struct NewTrackerView: View {
     @Environment(\.dismiss) private var dismiss
+    /// Opened from the hidden screen: the new tracker is hidden from its first save.
+    var hidden = false
     @State private var search = ""
     @State private var chosen: ChosenDraft?
 
@@ -45,7 +47,7 @@ struct NewTrackerView: View {
             }
             .tint(.primary)
             .searchable(text: $search, prompt: Text("Search templates"))
-            .navigationTitle("New tracker")
+            .navigationTitle(hidden ? String(localized: "New hidden tracker") : String(localized: "New tracker"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -53,11 +55,16 @@ struct NewTrackerView: View {
                 }
             }
             .navigationDestination(item: $chosen) { choice in
-                let draft = choice.templateID.flatMap { id in Templates.all.first { $0.id == id } }
-                    .map(TrackerDraft.init(template:)) ?? TrackerDraft()
-                TrackerEditorView(tracker: nil, draft: draft) { _ in dismiss() }
+                TrackerEditorView(tracker: nil, draft: draft(for: choice)) { _ in dismiss() }
             }
         }
+    }
+
+    private func draft(for choice: ChosenDraft) -> TrackerDraft {
+        var draft = choice.templateID.flatMap { id in Templates.all.first { $0.id == id } }
+            .map(TrackerDraft.init(template:)) ?? TrackerDraft()
+        draft.isHidden = hidden
+        return draft
     }
 
     private var filtered: [TrackerTemplate] {

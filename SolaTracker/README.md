@@ -38,6 +38,7 @@ payload types (`WatchContext`, `WatchEvent`, `WatchKeys`, `WatchCoding`) and `Pa
 - `Drafts.swift:TrackerDraft`: an editable copy of a tracker.
   - Initializers: `init()`, `init(template:)`, `init(tracker:)`.
   - `isValid` and `validationIssue`.
+  - `isHidden`: creates the tracker hidden; read only for new trackers.
   - `apply(to: Tracker?, in: ModelContext) -> Tracker`, marked `@discardableResult`.
 - `Drafts.swift:FieldDraft`: an editable copy of a field.
   - Initializers: `init(name:kind:)`, `init(template:)`, `init(field:)`.
@@ -84,6 +85,7 @@ payload types (`WatchContext`, `WatchEvent`, `WatchKeys`, `WatchCoding`) and `Pa
   - Deletes every `TrackerField` of the tracker whose id is not an `existingID` of some draft field.
   - Writes field `order` from the draft order.
   - A new tracker gets `order = max(existing order) + 1`.
+  - A new tracker's `isHidden` is set from the draft before the first save, so a tracker created on the hidden screen never reaches the list, widgets, the watch or iCloud as visible. For an existing tracker `isHidden` is ignored: editing never hides or unhides.
 - `Drafts.swift:FieldDraft.write`:
   - For existing fields, renames options in stored values before converting types.
   - `unit` is kept only for `.number`, and `options` only for kinds with options.

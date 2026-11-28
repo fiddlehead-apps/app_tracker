@@ -42,6 +42,7 @@
 "Cocktail" = "Cocktail";
 "Coffee" = "Coffee";
 "Color" = "Color";
+"Create a hidden tracker" = "Create a hidden tracker";
 "Create a tracker" = "Create a tracker";
 "Create a tracker in Sola Tracker on your iPhone." = "Create a tracker in Sola Tracker on your iPhone.";
 "Cup" = "Cup";
@@ -137,11 +138,13 @@
 "Minutes" = "Minutes";
 "Mobility" = "Mobility";
 "Mood" = "Mood";
+"Moved to your tracker list" = "Moved to your tracker list";
 "Mug" = "Mug";
 "Multiple choice" = "Multiple choice";
 "Name" = "Name";
 "Name it and add your own fields." = "Name it and add your own fields.";
 "Nausea" = "Nausea";
+"New hidden tracker" = "New hidden tracker";
 "New option" = "New option";
 "New tracker" = "New tracker";
 "New trackers: %lld" = "New trackers: %lld";
@@ -237,6 +240,7 @@
 "This build keeps everything on this device and can't sync." = "This build keeps everything on this device and can't sync.";
 "This month" = "This month";
 "This tracker no longer exists." = "This tracker no longer exists.";
+"This tracker will be hidden. It won't show up in your list, widgets, Shortcuts suggestions or on Apple Watch." = "This tracker will be hidden. It won't show up in your list, widgets, Shortcuts suggestions or on Apple Watch.";
 "This week" = "This week";
 "Time" = "Time";
 "Timeline" = "Timeline";
@@ -249,7 +253,7 @@
 "Took medication" = "Took medication";
 "Topic" = "Topic";
 "Total" = "Total";
-"Touch and hold a tracker on the home screen and choose Hide." = "Touch and hold a tracker on the home screen and choose Hide.";
+"Touch and hold a tracker in your list and choose Hide, or create one here." = "Touch and hold a tracker in your list and choose Hide, or create one here.";
 "Tracker" = "Tracker";
 "Transport" = "Transport";
 "Trigger" = "Trigger";

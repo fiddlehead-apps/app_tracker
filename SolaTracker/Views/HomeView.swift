@@ -3,7 +3,8 @@ import SwiftUI
 import WidgetKit
 
 enum ActiveSheet: Identifiable {
-    case newTracker
+    /// `hidden`: opened from the hidden screen, creates a hidden tracker.
+    case newTracker(hidden: Bool)
     case editTracker(Tracker)
     case newEntry(Tracker, day: Date?)
     case editEntry(Entry)
@@ -11,7 +12,7 @@ enum ActiveSheet: Identifiable {
 
     var id: String {
         switch self {
-        case .newTracker: "new"
+        case .newTracker(let hidden): hidden ? "new-hidden" : "new"
         case .editTracker(let t): "edit-\(t.id)"
         case .newEntry(let t, let d): "entry-\(t.id)-\(d?.timeIntervalSince1970 ?? 0)"
         case .editEntry(let e): "entry-\(e.id)"
@@ -60,7 +61,7 @@ struct HomeView: View {
                         }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button { sheet = .newTracker } label: {
+                        Button { sheet = .newTracker(hidden: false) } label: {
                             Label("New tracker", systemImage: "plus")
                         }
                     }
@@ -68,20 +69,27 @@ struct HomeView: View {
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case .tracker(let tracker):
-                        TrackerDetailView(tracker: tracker, sheet: $sheet)
+                        TrackerDetailView(tracker: tracker, sheet: $sheet) { unhide(tracker) }
                             .id(refreshID)
                     case .hidden:
                         TrackerListView(hidden: true, sheet: $sheet, toast: $toast, path: $path)
                             .id(refreshID)
                             .navigationTitle("Hidden trackers")
+                            .toolbar {
+                                ToolbarItem(placement: .topBarTrailing) {
+                                    Button { sheet = .newTracker(hidden: true) } label: {
+                                        Label("New hidden tracker", systemImage: "plus")
+                                    }
+                                }
+                            }
                     }
                 }
         }
         .sheet(item: $sheet) { sheet in
             Group {
             switch sheet {
-            case .newTracker:
-                NewTrackerView()
+            case .newTracker(let hidden):
+                NewTrackerView(hidden: hidden)
             case .editTracker(let tracker):
                 NavigationStack {
                     TrackerEditorView(tracker: tracker, draft: TrackerDraft(tracker: tracker)) { deleted in
@@ -173,9 +181,22 @@ struct HomeView: View {
         toast = nil
     }
 
+    /// Removes the tracker's screens from the path, keeping everything before them,
+    /// so deleting a hidden tracker lands on the hidden list.
+    private func popScreens(of tracker: Tracker) {
+        if let i = path.firstIndex(of: .tracker(tracker)) { path.removeSubrange(i...) }
+    }
+
+    /// Unhide from the detail view: back to the hidden list, with a note where the tracker went.
+    private func unhide(_ tracker: Tracker) {
+        popScreens(of: tracker)
+        withAnimation { tracker.setHidden(false, in: context) }
+        toast = Toast(message: String(localized: "Moved to your tracker list"), entry: nil)
+    }
+
     /// Pops back to the list first, so no screen still shows the tracker when it goes away.
     private func delete(_ tracker: Tracker) {
-        path = []
+        popScreens(of: tracker)
         toast = nil
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(600))
@@ -222,7 +243,10 @@ struct TrackerListView: View {
                 ContentUnavailableView {
                     Label("No hidden trackers", systemImage: "eye.slash")
                 } description: {
-                    Text("Touch and hold a tracker on the home screen and choose Hide.")
+                    Text("Touch and hold a tracker in your list and choose Hide, or create one here.")
+                } actions: {
+                    Button("Create a hidden tracker") { sheet = .newTracker(hidden: true) }
+                        .buttonStyle(.borderedProminent)
                 }
             } else if trackers.isEmpty {
                 ContentUnavailableView {
@@ -234,7 +258,7 @@ struct TrackerListView: View {
                 } description: {
                     Text("Start from a template like Water or Meditation, or build your own tracker with the fields you need.")
                 } actions: {
-                    Button("Create a tracker") { sheet = .newTracker }
+                    Button("Create a tracker") { sheet = .newTracker(hidden: false) }
                         .buttonStyle(.borderedProminent)
                 }
                 .safeAreaInset(edge: .bottom) {
@@ -253,7 +277,10 @@ struct TrackerListView: View {
                             card(tracker, counts: counts[tracker.id] ?? [:])
                                 .contextMenu {
                                     if hidden {
-                                        Button { withAnimation { tracker.setHidden(false, in: context) } } label: {
+                                        Button {
+                                            withAnimation { tracker.setHidden(false, in: context) }
+                                            toast = Toast(message: String(localized: "Moved to your tracker list"), entry: nil)
+                                        } label: {
                                             Label("Unhide", systemImage: "eye")
                                         }
                                     }

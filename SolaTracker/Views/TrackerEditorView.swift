@@ -17,6 +17,14 @@ struct TrackerEditorView: View {
 
     var body: some View {
         Form {
+            if tracker == nil && draft.isHidden {
+                Section {
+                    Label("This tracker will be hidden. It won't show up in your list, widgets, Shortcuts suggestions or on Apple Watch.",
+                          systemImage: "eye.slash")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
             Section {
                 HStack(spacing: 12) {
                     Image(systemName: draft.symbol)
@@ -143,7 +151,8 @@ struct TrackerEditorView: View {
                 }
             }
         }
-        .navigationTitle(tracker == nil ? String(localized: "New tracker") : String(localized: "Edit"))
+        .navigationTitle(tracker != nil ? String(localized: "Edit")
+                         : draft.isHidden ? String(localized: "New hidden tracker") : String(localized: "New tracker"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $fieldPath) { id in
             if let index = draft.fields.firstIndex(where: { $0.id == id }) {

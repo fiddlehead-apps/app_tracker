@@ -42,6 +42,7 @@
 "Cocktail" = "Cocktail";
 "Coffee" = "Kaffee";
 "Color" = "Farbe";
+"Create a hidden tracker" = "Ausgeblendeten Tracker erstellen";
 "Create a tracker" = "Tracker erstellen";
 "Create a tracker in Sola Tracker on your iPhone." = "Lege in Sola Tracker auf dem iPhone einen Tracker an.";
 "Cup" = "Tasse";
@@ -93,10 +94,10 @@
 "Headache" = "Kopfschmerzen";
 "Health" = "Gesundheit";
 "Hidden" = "Ausgeblendet";
-"Hidden trackers" = "Versteckte Tracker";
+"Hidden trackers" = "Ausgeblendete Tracker";
 "Hidden trackers don't show up on the home screen, in widgets, in Shortcuts, on Apple Watch or in CSV exports. Touch and hold one to unhide it." = "Versteckte Tracker erscheinen nicht auf dem Startbildschirm, in Widgets, in Kurzbefehlen, auf der Apple Watch oder in CSV-Exporten. Halte einen gedrückt, um ihn wieder einzublenden.";
 "Hidden trackers need a passcode" = "Ausgeblendete Tracker brauchen einen Code";
-"Hide" = "Verstecken";
+"Hide" = "Ausblenden";
 "Hide this tracker" = "Diesen Tracker ausblenden";
 "Hours" = "Stunden";
 "Hours and minutes." = "Stunden und Minuten.";
@@ -137,17 +138,19 @@
 "Minutes" = "Minuten";
 "Mobility" = "Mobility";
 "Mood" = "Stimmung";
+"Moved to your tracker list" = "In deine Trackerliste verschoben";
 "Mug" = "Becher";
 "Multiple choice" = "Mehrfachauswahl";
 "Name" = "Name";
 "Name it and add your own fields." = "Benennen und eigene Felder hinzufügen.";
 "Nausea" = "Übelkeit";
+"New hidden tracker" = "Neuer ausgeblendeter Tracker";
 "New option" = "Neue Option";
 "New tracker" = "Neuer Tracker";
 "New trackers: %lld" = "Neue Tracker: %lld";
 "No" = "Nein";
 "No details" = "Keine Details";
-"No hidden trackers" = "Keine versteckten Tracker";
+"No hidden trackers" = "Keine ausgeblendeten Tracker";
 "None" = "Keiner";
 "Note" = "Notiz";
 "Nothing logged in this range." = "In diesem Zeitraum nichts geloggt.";
@@ -199,7 +202,7 @@
 "Settings" = "Einstellungen";
 "Shopping" = "Shopping";
 "Show all" = "Alle zeigen";
-"Show hidden trackers" = "Versteckte Tracker anzeigen";
+"Show hidden trackers" = "Ausgeblendete Tracker anzeigen";
 "Show more" = "Mehr anzeigen";
 "Showing %lld of %lld" = "%lld von %lld angezeigt";
 "Sign in to iCloud in the Settings app first." = "Melde dich zuerst in der Einstellungen-App bei iCloud an.";
@@ -237,6 +240,7 @@
 "This build keeps everything on this device and can't sync." = "Dieser Build speichert alles nur auf diesem Gerät und kann nicht synchronisieren.";
 "This month" = "Dieser Monat";
 "This tracker no longer exists." = "Diesen Tracker gibt es nicht mehr.";
+"This tracker will be hidden. It won't show up in your list, widgets, Shortcuts suggestions or on Apple Watch." = "Dieser Tracker wird ausgeblendet. Er erscheint nicht in deiner Liste, in Widgets, in Kurzbefehl-Vorschlägen oder auf der Apple Watch.";
 "This week" = "Diese Woche";
 "Time" = "Uhrzeit";
 "Timeline" = "Timeline";
@@ -249,7 +253,7 @@
 "Took medication" = "Medikament genommen";
 "Topic" = "Thema";
 "Total" = "Summe";
-"Touch and hold a tracker on the home screen and choose Hide." = "Halte auf dem Startbildschirm einen Tracker gedrückt und wähle „Verstecken“.";
+"Touch and hold a tracker in your list and choose Hide, or create one here." = "Halte einen Tracker in deiner Liste gedrückt und wähle „Ausblenden“, oder erstelle hier einen.";
 "Tracker" = "Tracker";
 "Transport" = "Verkehr";
 "Trigger" = "Auslöser";
@@ -258,7 +262,7 @@
 "Two fields are called “%@”. Give each field its own name." = "Zwei Felder heißen „%@“. Gib jedem Feld einen eigenen Namen.";
 "Type" = "Typ";
 "Undo" = "Widerrufen";
-"Unhide" = "Wieder einblenden";
+"Unhide" = "Einblenden";
 "Unit" = "Einheit";
 "Untitled field" = "Unbenanntes Feld";
 "Value" = "Wert";

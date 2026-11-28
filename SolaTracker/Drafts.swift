@@ -11,6 +11,10 @@ struct TrackerDraft {
     var goal = 0
     var templateKey = ""
     var fields: [FieldDraft] = []
+    /// Creates the tracker hidden. Only used for new trackers, and set before the first
+    /// save, so a tracker made on the hidden screen never reaches the list, widgets,
+    /// the watch or iCloud as visible. Editing never changes a tracker's hidden state.
+    var isHidden = false
 
     init() {}
 
@@ -63,6 +67,7 @@ struct TrackerDraft {
         } else {
             let existing = (try? context.fetch(FetchDescriptor<Tracker>())) ?? []
             target = Tracker(name: name, order: (existing.map(\.order).max() ?? 0) + 1)
+            target.isHidden = isHidden
             context.insert(target)
         }
         target.name = name.trimmingCharacters(in: .whitespaces)

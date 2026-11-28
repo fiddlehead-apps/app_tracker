@@ -5,14 +5,17 @@ struct TrackerDetailView: View {
     @Environment(\.modelContext) private var context
     let tracker: Tracker
     @Binding var sheet: ActiveSheet?
+    /// Unhides the tracker and returns to the hidden list (set by `HomeView`).
+    var onUnhide: (() -> Void)?
     @Query private var entries: [Entry]
     @State private var selectedDay: Date?
     /// How many entries the unfiltered list shows; "Show more" raises it.
     @State private var limit = 300
 
-    init(tracker: Tracker, sheet: Binding<ActiveSheet?>) {
+    init(tracker: Tracker, sheet: Binding<ActiveSheet?>, onUnhide: (() -> Void)? = nil) {
         self.tracker = tracker
         _sheet = sheet
+        self.onUnhide = onUnhide
         let id = tracker.id
         _entries = Query(filter: #Predicate<Entry> { $0.tracker?.id == id },
                          sort: [SortDescriptor(\Entry.date, order: .reverse), SortDescriptor(\Entry.trackedAt, order: .reverse)])
@@ -36,8 +39,8 @@ struct TrackerDetailView: View {
         .tint(tracker.color)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                if tracker.isHidden {
-                    Button { tracker.setHidden(false, in: context) } label: {
+                if tracker.isHidden, let onUnhide {
+                    Button { onUnhide() } label: {
                         Label("Unhide", systemImage: "eye")
                     }
                 }
