@@ -4,18 +4,35 @@ import SwiftUI
 import WidgetKit
 
 enum Unlock {
-    /// Face ID or Touch ID (or the device passcode as fallback). Fails when the device has no passcode.
-    static func run() async -> Bool {
+    enum Result {
+        case unlocked
+        /// Cancelled or failed. Stays silent.
+        case cancelled
+        /// The device has no passcode, so hidden trackers can't be opened or hidden.
+        case unavailable
+    }
+
+    /// Face ID or Touch ID, with the device passcode as fallback.
+    static func run() async -> Result {
         let ctx = LAContext()
         var error: NSError?
-        guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else { return false }
-        return (try? await ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: String(localized: "Show hidden trackers"))) ?? false
+        guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            return (error as? LAError)?.code == .passcodeNotSet ? .unavailable : .cancelled
+        }
+        let ok = (try? await ctx.evaluatePolicy(.deviceOwnerAuthentication,
+                                                localizedReason: String(localized: "Show hidden trackers"))) ?? false
+        return ok ? .unlocked : .cancelled
     }
 }
 
 extension Tracker {
-    /// Moves the tracker out of (or back into) the home screen, widgets, Shortcuts suggestions and the watch.
+    /// Moves the tracker out of (or back into) the tracker list, widgets, Shortcuts suggestions and the watch.
+    /// An unhidden tracker goes to the end of the list.
     @MainActor func setHidden(_ hidden: Bool, in context: ModelContext) {
+        if isHidden && !hidden {
+            let all = (try? context.fetch(FetchDescriptor<Tracker>())) ?? []
+            order = (all.map(\.order).max() ?? 0) + 1
+        }
         isHidden = hidden
         try? context.save()
         WidgetCenter.shared.reloadAllTimelines()

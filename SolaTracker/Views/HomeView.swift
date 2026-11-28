@@ -39,6 +39,10 @@ struct HomeView: View {
     @State private var path: [Route] = []
     @State private var sheet: ActiveSheet?
     @State private var toast: Toast?
+    /// True while a Face ID / passcode prompt is up, so a second tap doesn't start another.
+    @State private var unlocking = false
+    /// Counts trips to the background. An unlock that finishes after one is ignored.
+    @State private var lockGeneration = 0
 
     var body: some View {
         // Keeps hidden trackers out of the app switcher.
@@ -114,7 +118,10 @@ struct HomeView: View {
         .privacyCover(cover)
         .onChange(of: scenePhase) { _, phase in
             // Leaving the app locks the hidden trackers again.
-            if phase == .background { lockHidden() }
+            if phase == .background {
+                lockGeneration += 1
+                lockHidden()
+            }
         }
     }
 
@@ -122,8 +129,13 @@ struct HomeView: View {
 
     /// Asks for Face ID / Touch ID, then opens the hidden trackers.
     private func unlockHidden() {
+        guard !unlocking else { return }
+        unlocking = true
+        let generation = lockGeneration
         Task {
-            guard await Unlock.run() else { return }
+            let result = await Unlock.run()
+            unlocking = false
+            guard result == .unlocked, generation == lockGeneration else { return }
             sheet = nil
             toast = nil
             path = [.hidden]
@@ -172,7 +184,7 @@ struct TrackerListView: View {
         _toast = toast
         _path = path
         self.onUnlock = onUnlock
-        _trackers = Query(filter: #Predicate<Tracker> { $0.isHidden == hidden }, sort: \Tracker.order)
+        _trackers = Query(Tracker.list(hidden: hidden))
         let since = Day.add(-6, to: Date())
         _recent = Query(filter: #Predicate<Entry> { $0.date >= since })
     }

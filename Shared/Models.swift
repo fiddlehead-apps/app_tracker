@@ -280,9 +280,13 @@ final class EntryValue {
 }
 
 extension Tracker {
-    /// The trackers that aren't hidden, in list order.
-    static var visible: FetchDescriptor<Tracker> {
-        FetchDescriptor(predicate: #Predicate { !$0.isHidden }, sortBy: [SortDescriptor(\.order)])
+    /// The trackers that aren't hidden, in list order. Everything outside the
+    /// locked hidden screen (lists, widgets, watch, Shortcuts, CSV) reads this.
+    static var visible: FetchDescriptor<Tracker> { list(hidden: false) }
+
+    /// Either the visible or the hidden trackers, in list order.
+    static func list(hidden: Bool) -> FetchDescriptor<Tracker> {
+        FetchDescriptor(predicate: #Predicate { $0.isHidden == hidden }, sortBy: [SortDescriptor(\.order)])
     }
 }
 

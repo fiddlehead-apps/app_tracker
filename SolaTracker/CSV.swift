@@ -33,9 +33,10 @@ enum CSV {
             }
         }
         var rows = [baseColumns + fieldColumns]
+        let exported = Set(trackers.map(\.id))
         let entries = ((try? context.fetch(FetchDescriptor<Entry>(sortBy: [SortDescriptor(\.date)]))) ?? [])
         for e in entries {
-            guard let t = e.tracker, !t.isHidden else { continue }
+            guard let t = e.tracker, exported.contains(t.id) else { continue }
             var row = [
                 t.name,
                 dateFormatter.string(from: e.date),
@@ -108,9 +109,16 @@ enum CSV {
         }
 
         let newFieldKinds = inferKinds(rows: rows, columns: fieldCols.map(\.0))
-        var trackers = (try? context.fetch(FetchDescriptor<Tracker>())) ?? []
+        // Hidden trackers are invisible to import: names match only visible trackers,
+        // and the duplicate check looks only at their entries, so neither the data
+        // nor the counts in the summary can reveal anything hidden.
+        var trackers = (try? context.fetch(Tracker.visible)) ?? []
+        let visibleIDs = Set(trackers.map(\.id))
+        var nextOrder = (((try? context.fetch(FetchDescriptor<Tracker>())) ?? []).map(\.order).max() ?? 0) + 1
         var result = ImportResult()
-        var existingKeys = Set(((try? context.fetch(FetchDescriptor<Entry>())) ?? []).map(dedupeKey))
+        var existingKeys = Set(((try? context.fetch(FetchDescriptor<Entry>())) ?? [])
+            .filter { $0.tracker.map { visibleIDs.contains($0.id) } ?? false }
+            .map(dedupeKey))
 
         for row in rows {
             func cell(_ i: Int?) -> String {
@@ -128,7 +136,8 @@ enum CSV {
                 tracker = found
             } else {
                 tracker = Tracker(name: name, symbol: "number", colorIndex: trackers.count % Palette.count,
-                                  order: (trackers.map(\.order).max() ?? 0) + 1)
+                                  order: nextOrder)
+                nextOrder += 1
                 context.insert(tracker)
                 trackers.append(tracker)
                 result.newTrackers += 1

@@ -12,7 +12,7 @@ Count anything, with the details you care about. Native SwiftUI app, iOS 17+.
 - **Widgets**: small (pick a tracker) and medium (first four trackers), both with an interactive +1 button. The +1 action is also available in the Shortcuts app.
 - **Apple Watch app**: tap +1 (or swipe a tracker to the right) and the current time is saved on the watch right away. Then optionally pick values per field from the last few values; the rest can be filled in later on the iPhone. Talks to the iPhone over WatchConnectivity, so it works without iCloud and queues entries while the phone is out of reach.
 - **iCloud sync**, off until you turn it on in Settings: SwiftData mirrors the store to the private CloudKit database. The switch takes effect when Settings closes (the store is reopened with or without CloudKit and the view tree is rebuilt). Turning it off asks whether to keep or delete the data in iCloud; the device keeps everything either way. The widget always opens the store local-only; the app mirrors its changes.
-- **CSV import/export**: one row per entry; import matches trackers by name and skips rows you already have.
+- **CSV import/export**: one row per entry; import matches visible trackers by name and skips rows you already have; it never writes into hidden trackers.
 - English and German.
 
 ## Setup

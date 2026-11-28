@@ -45,8 +45,10 @@ scripts/gen-strings.js. Edit scripts/de.json instead."
     `logModeRaw`, `dailyGoal`, `templateKey`, `createdAt` and `isHidden`.
   - Relationships: `fields` and `entries`.
   - Computed properties: `logMode` and `sortedFields`.
-  - `Tracker.visible` is a `FetchDescriptor<Tracker>`. It fetches trackers
-    that are not hidden, sorted by `order`.
+  - `Tracker.list(hidden:)` is a `FetchDescriptor<Tracker>` for either the
+    visible or the hidden trackers, sorted by `order`. `Tracker.visible` is
+    `list(hidden: false)`. Every query that filters on `isHidden` uses one of
+    these instead of its own predicate.
 - `@Model TrackerField` has these members:
   - Stored properties: `id`, `name`, `kindRaw`, `unit`, `optionsText`,
     `defaultNumber`, `defaultText`, `aggregateRaw` and `order`.

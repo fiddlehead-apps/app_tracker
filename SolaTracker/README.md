@@ -48,8 +48,8 @@ payload types (`WatchContext`, `WatchEvent`, `WatchKeys`, `WatchCoding`) and `Pa
 - `Templates.swift:TrackerTemplate`: a template with an `id`, a `Category` (`health`, `fitness`, `mind`, `learning`, `everyday`) and a `summary`.
 - `Templates.swift:FieldTemplate`: one field of a template.
 - `Templates.swift:SymbolChoices.all`: the SF Symbols offered in the icon picker.
-- `Hidden.swift:Unlock.run() async -> Bool`: Face ID / Touch ID with the device passcode as fallback.
-- `Hidden.swift:Tracker.setHidden(_:in:)`, `@MainActor`: hides or unhides a tracker.
+- `Hidden.swift:Unlock.run() async -> Unlock.Result` (`unlocked`, `cancelled`, `unavailable`): Face ID / Touch ID with the device passcode as fallback.
+- `Hidden.swift:Tracker.setHidden(_:in:)`, `@MainActor`: hides or unhides a tracker. An unhidden tracker gets `order` one above the highest of all trackers, so it lands at the end of the list.
 - `Hidden.swift:MultiTap`, used through `View.onMultiTap(_:window:single:reached:)`: counts quick successive taps.
 - `Hidden.swift:View.privacyCover(_:)`: covers the screen so hidden trackers don't show in the app switcher.
 - `WatchBridge.swift:WatchBridge.shared` (`@MainActor`, `WCSessionDelegate`), with `start()`, `schedulePush()`, `pushContext()`, `makeContext() -> WatchContext` and `apply(_: WatchEvent)`.
@@ -61,16 +61,17 @@ payload types (`WatchContext`, `WatchEvent`, `WatchKeys`, `WatchCoding`) and `Pa
   - When `Persistence.didReopen` fires, `container` is replaced and the whole view tree is rebuilt through `.id(ObjectIdentifier(container))`, so no screen keeps objects from the old store (`SolaTrackerApp.body`).
   - `RootView.refreshID` changes only when the app becomes `.active` after having been in `.background`, so lists re-query and pick up widget-logged entries and a new day (`RootView.body`).
 - CSV export (`CSV.swift:CSV.export`):
-  - Hidden trackers are left out entirely: field columns are built only from `Tracker.visible`, and the entry loop skips entries without a tracker or whose tracker `isHidden`. Settings opens without Face ID, so the export must never contain hidden data (doc comment on `export`; also promised in the footers at `Views/SettingsView.swift` and `Views/HomeView.swift`).
+  - Hidden trackers are left out entirely: field columns are built only from `Tracker.visible`, and the entry loop skips entries whose tracker is not in that set. Settings opens without Face ID, so the export must never contain hidden data (doc comment on `export`; also promised in the footers at `Views/SettingsView.swift` and `Views/HomeView.swift`).
   - If two fields of one tracker share a name, the second gets the column `"Name (2)"`.
   - Multiple-choice values are written as `"a; b"`.
   - Imported entries export an empty `tracked_at`.
   - Dates are `yyyy-MM-dd` and times `HH:mm` (`en_US_POSIX`); `tracked_at` is ISO 8601 with fractional seconds.
 - CSV import (`CSV.swift:CSV.importCSV`):
   - Requires a `tracker` column and an `event_date` or `date` column, otherwise it throws `ImportError.noTrackerColumn`.
-  - Trackers and fields are matched by name, ignoring case; missing ones are created.
+  - Trackers and fields are matched by name, ignoring case; missing ones are created. Only visible trackers (`Tracker.visible`) take part: a name that matches only a hidden tracker creates a new visible tracker, and import never writes into a hidden one.
   - Rows without a tracker name or a parseable date are counted as `skipped`.
-  - Rows whose `dedupeKey` (tracker, date/time, `tracked_at`, sorted field values) already exists are counted as `duplicates` and not inserted.
+  - Rows whose `dedupeKey` (tracker, date/time, `tracked_at`, sorted field values) already exists among the visible trackers' entries are counted as `duplicates` and not inserted. Hidden entries are never compared, so the summary can't reveal them.
+  - New trackers get `order` values above the highest of all trackers, hidden ones included.
   - The kind of each new field is inferred from all its column's values (`inferKinds`): all numbers make `.number`, all yes/no words make `.toggle`, anything else `.text`.
   - Rows whose `tracked_at` is missing or can't be parsed as ISO 8601 get `imported = true` and `trackedAt = Date()`.
 - `CSV.swift:CSV.parse`:
@@ -92,7 +93,7 @@ payload types (`WatchContext`, `WatchEvent`, `WatchKeys`, `WatchCoding`) and `Pa
   - Multiple choice to another text kind joins the options with `", "`.
   - Values that don't convert keep their text.
 - `Templates.swift:Templates.all` is a computed property, so template names are built in the current language each time it is read.
-- `Hidden.swift:Unlock.run` returns `false` when `.deviceOwnerAuthentication` can't be evaluated, for example on a device without a passcode.
+- `Hidden.swift:Unlock.run` returns `.unavailable` only when `canEvaluatePolicy(.deviceOwnerAuthentication)` fails with `LAError.passcodeNotSet`. Any other evaluation error, a cancel and a failed match all return `.cancelled`, which callers keep silent.
 - `Hidden.swift:MultiTap`: reaching `count` taps runs `reached` and resets the count. `single` runs only if the taps stop after 1 or 2, once `window` has passed.
 - Watch bridge (`WatchBridge.swift:WatchBridge`):
   - `start()` is idempotent: it returns early if the session's `delegate` is already set.

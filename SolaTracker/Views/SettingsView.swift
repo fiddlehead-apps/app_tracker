@@ -6,7 +6,7 @@ import WidgetKit
 struct SettingsView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @Query(filter: #Predicate<Tracker> { !$0.isHidden }, sort: \Tracker.order) private var trackers: [Tracker]
+    @Query(Tracker.visible) private var trackers: [Tracker]
     var onUnlock: () -> Void = {}
 
     @State private var exportDoc: CSVDocument?
@@ -155,7 +155,7 @@ struct SettingsView: View {
 
 struct ReorderView: View {
     @Environment(\.modelContext) private var context
-    @Query(filter: #Predicate<Tracker> { !$0.isHidden }, sort: \Tracker.order) private var trackers: [Tracker]
+    @Query(Tracker.visible) private var trackers: [Tracker]
 
     var body: some View {
         List {
