@@ -160,8 +160,27 @@ Entstanden im Simulator mit Demodaten: Debug-Build mit dem Startargument `-demoD
 
 ## Vor dem Einreichen
 
-- In der Datenschutzerklärung auf fiddlehead.eu steht noch `TODO: ladungsfähige Anschrift` bei „Verantwortlich“ – Adresse ergänzen (DSGVO).
-- In App Store Connect unter Business den **EU-Händlerstatus (DSA)** angeben, sonst erscheint die App in der EU nicht.
-- Archiv bauen: Xcode → Product → Archive (Release, Schema der App) → Distribute App → App Store Connect.
-- **CloudKit-Schema auf Production deployen** (CloudKit Console → Container `iCloud.eu.fiddlehead.sola.tracker` → Deploy Schema Changes). Sonst funktioniert der iCloud-Sync in TestFlight/App-Store-Builds nicht.
-- Die App ist auch fürs iPad freigegeben (`TARGETED_DEVICE_FAMILY = 1,2`), deshalb sind iPad-Screenshots nötig. Soll sie nur aufs iPhone, im Projekt auf `1` stellen; auf fiddlehead.eu steht bisher „iPhone und Apple Watch“.
+Erledigt:
+
+- [x] Postanschrift in der Datenschutzerklärung auf fiddlehead.eu.
+- [x] CloudKit-Schema auf Production deployt (Container `iCloud.eu.fiddlehead.sola.tracker`).
+- [x] In TestFlight getestet (Build 1.0 (202611281632)).
+- [x] Release-Build **1.0 (202611291355)** hochgeladen, gebaut aus `main` (Commit `389a376`). Gleicher Stand wie der TestFlight-Build, nur der deutsche Face-ID-Text sagt jetzt „ausgeblendeten Tracker“.
+- [x] iPhone, iPad und Apple Watch (`TARGETED_DEVICE_FAMILY = 1,2`); fiddlehead.eu nennt alle drei.
+
+In App Store Connect, Version 1.0:
+
+1. **Business:** EU-Händlerstatus (DSA) angeben, sonst erscheint die App in der EU nicht.
+2. **App-Informationen:** Name, Untertitel, Kategorien, Datenschutz-URL (siehe oben), für Deutsch und Englisch.
+3. **App-Datenschutz:** „Daten werden nicht erfasst“.
+4. **Altersfreigabe:** Fragebogen ausfüllen (siehe „Altersfreigabe“ oben).
+5. **Preise und Verfügbarkeit:** kostenlos, alle Länder.
+6. **Version 1.0**, je Sprache: Werbetext, Beschreibung, Keywords, Support- und Marketing-URL aus diesem Dokument; Screenshots aus `screenshots/<sprache>/` (iPhone 6,9", iPad 13", Apple Watch).
+7. **Build:** 1.0 (202611291355) auswählen, sobald die Verarbeitung fertig ist. Exportvorschriften sind über `ITSAppUsesNonExemptEncryption = NO` erledigt.
+8. **App-Prüfung:** Hinweise aus „Hinweise für die Prüfung“ einfügen, Kontakt angeben, keine Anmeldung.
+9. **Veröffentlichung:** manuell oder automatisch nach der Freigabe wählen, dann „Zur Prüfung einreichen“.
+
+Nach der Freigabe:
+
+- App-Store-Link auf fiddlehead.eu eintragen (`sola-tracker/index.md`, dort steht ein TODO).
+- Release taggen: `git tag v1.0 389a376 && git push origin v1.0`.
