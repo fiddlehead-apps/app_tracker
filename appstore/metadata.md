@@ -93,5 +93,5 @@ In App Store Connect, Version 1.0:
 
 Nach der Freigabe:
 
-- App-Store-Link auf fiddlehead.eu eintragen (`sola-tracker/index.md`, dort steht ein TODO).
+- App-Store-Link auf fiddlehead.eu eintragen (`appstore:` in `_data/apps.yml`, Eintrag `sola-tracker`).
 - Release taggen: `git tag v1.0 389a376 && git push origin v1.0`.
