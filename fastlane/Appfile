@@ -1,0 +1,2 @@
+# The iPhone app's bundle ID ($(BUNDLE_ID_PREFIX).tracker in Config/Config.xcconfig).
+app_identifier("eu.fiddlehead.sola.tracker")

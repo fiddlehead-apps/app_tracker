@@ -1,0 +1,48 @@
+# App Store listing for Sola Tracker: texts and screenshots live in ../appstore/
+# (see appstore/metadata.md). Uploads go through the App Store Connect API.
+#
+# The API key stays outside the repo. Set these in your shell (e.g. ~/.zshrc):
+#   export ASC_KEY_ID=ABC123DEFG
+#   export ASC_ISSUER_ID=12345678-aaaa-bbbb-cccc-1234567890ab
+#   export ASC_KEY_PATH=~/.appstoreconnect/AuthKey_ABC123DEFG.p8   # optional, this is the default
+#
+#   fastlane metadata                      texts and screenshots for the version in the Xcode project
+#   fastlane metadata screenshots:false    texts only
+#   fastlane metadata version:1.1          a specific App Store version
+#
+# Nothing here uploads a build or submits for review.
+
+default_platform(:ios)
+
+platform :ios do
+  private_lane :asc_key do
+    key_id = ENV.fetch("ASC_KEY_ID") { UI.user_error!("Set ASC_KEY_ID (see the top of fastlane/Fastfile).") }
+    issuer_id = ENV.fetch("ASC_ISSUER_ID") { UI.user_error!("Set ASC_ISSUER_ID (see the top of fastlane/Fastfile).") }
+    path = File.expand_path(ENV.fetch("ASC_KEY_PATH", "~/.appstoreconnect/AuthKey_#{key_id}.p8"))
+    UI.user_error!("API key not found at #{path}") unless File.exist?(path)
+    app_store_connect_api_key(key_id: key_id, issuer_id: issuer_id, key_filepath: path)
+  end
+
+  # MARKETING_VERSION from the Xcode project (the same for all targets).
+  private_lane :marketing_version do
+    pbxproj = File.read(File.expand_path("../SolaTracker.xcodeproj/project.pbxproj", __dir__))
+    pbxproj[/MARKETING_VERSION = ([\d.]+);/, 1] or UI.user_error!("MARKETING_VERSION not found")
+  end
+
+  desc "Upload texts and screenshots from appstore/ to App Store Connect (no build, no submission)"
+  lane :metadata do |options|
+    asc_key
+    deliver(
+      app_version: (options[:version] || marketing_version).to_s,
+      metadata_path: "./appstore/metadata",
+      screenshots_path: "./appstore/screenshots",
+      skip_binary_upload: true,
+      skip_screenshots: options[:screenshots].to_s == "false",
+      overwrite_screenshots: true,
+      submit_for_review: false,
+      automatic_release: false,
+      run_precheck_before_submit: false,
+      force: true # no HTML preview; the files in appstore/ are the source of truth
+    )
+  end
+end
