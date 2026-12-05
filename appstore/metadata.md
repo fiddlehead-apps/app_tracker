@@ -42,7 +42,7 @@ Die Texte liegen als einzelne Dateien im fastlane-Format, eine Datei pro Feld un
 | Neu in dieser Version (ab 1.1) | `metadata/<sprache>/release_notes.txt` (anlegen) |
 | Copyright, Kategorien | `metadata/copyright.txt`, `primary_category.txt`, `secondary_category.txt` |
 | Hinweise für die Prüfung | `metadata/review_information/notes.txt` |
-| Kontakt für die Prüfung | `metadata/review_information/first_name.txt`, `last_name.txt`, `email_address.txt`; die Telefonnummer fehlt bewusst (öffentliches Repo), sie bleibt in App Store Connect |
+| Kontakt für die Prüfung | `metadata/review_information/first_name.txt`, `last_name.txt`, `email_address.txt`; die Telefonnummer steht bewusst nicht im Repo (öffentlich), sondern in `ASC_REVIEW_PHONE` (siehe unten) |
 
 `<sprache>` ist `de-DE` (Primärsprache) oder `en-US`. Keine Anmeldung nötig (`review_information/demo_required.txt`).
 
@@ -54,7 +54,7 @@ Einmalig:
 
 1. `brew install fastlane`
 2. In App Store Connect unter Benutzer und Zugriff → Integrationen → App Store Connect API einen Schlüssel mit der Rolle „App Manager“ anlegen. Die `.p8`-Datei nach `~/.appstoreconnect/` legen, **nie ins Repo** (es ist öffentlich; `*.p8` steht in `.gitignore`).
-3. In `~/.zshrc`: `export ASC_KEY_ID=…` und `export ASC_ISSUER_ID=…` (siehe `fastlane/Fastfile`).
+3. In `~/.zshrc`: `export ASC_KEY_ID=…`, `export ASC_ISSUER_ID=…` und `export ASC_REVIEW_PHONE="+49 …"` (Telefonnummer für die App-Prüfung; siehe `fastlane/Fastfile`).
 
 Dann im Repo:
 
@@ -63,7 +63,7 @@ fastlane metadata                     # Texte und Screenshots für die Version a
 fastlane metadata screenshots:false   # nur Texte
 ```
 
-Lädt weder einen Build hoch noch reicht es zur Prüfung ein. Vorhandene Screenshots der Version werden ersetzt. Nicht über die API: App-Datenschutz („Daten werden nicht erfasst“), EU-Händlerstatus, Telefonnummer – die bleiben in App Store Connect.
+Lädt weder einen Build hoch noch reicht es zur Prüfung ein. Vorhandene Screenshots der Version werden ersetzt. Nicht über die API: App-Datenschutz („Daten werden nicht erfasst“) und EU-Händlerstatus – die bleiben in App Store Connect.
 
 ## Vor dem Einreichen
 

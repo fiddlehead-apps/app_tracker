@@ -6,6 +6,10 @@
 #   export ASC_ISSUER_ID=12345678-aaaa-bbbb-cccc-1234567890ab
 #   export ASC_KEY_PATH=~/.appstoreconnect/AuthKey_ABC123DEFG.p8   # optional, this is the default
 #
+# The App Review contact phone is required by App Store Connect but stays out of the
+# public repo too (the rest of the contact is in appstore/metadata/review_information/):
+#   export ASC_REVIEW_PHONE="+49 171 1234567"
+#
 #   fastlane status                        versions, state and languages (read-only)
 #   fastlane metadata                      texts and screenshots for the version in the Xcode project
 #   fastlane metadata screenshots:false    texts only
@@ -22,6 +26,23 @@ platform :ios do
     path = File.expand_path(ENV.fetch("ASC_KEY_PATH", "~/.appstoreconnect/AuthKey_#{key_id}.p8"))
     UI.user_error!("API key not found at #{path}") unless File.exist?(path)
     app_store_connect_api_key(key_id: key_id, issuer_id: issuer_id, key_filepath: path)
+  end
+
+  # The App Review contact: files in appstore/metadata/review_information/ plus the
+  # phone number from ASC_REVIEW_PHONE.
+  private_lane :review_information do
+    dir = File.expand_path("../appstore/metadata/review_information", __dir__)
+    read = ->(name) { path = File.join(dir, "#{name}.txt"); File.exist?(path) ? File.read(path).strip : nil }
+    phone = ENV["ASC_REVIEW_PHONE"].to_s.strip
+    UI.user_error!("Set ASC_REVIEW_PHONE, e.g. export ASC_REVIEW_PHONE=\"+49 171 1234567\" (see the top of fastlane/Fastfile).") if phone.empty?
+    UI.user_error!("ASC_REVIEW_PHONE must start with + and the country code, e.g. +49 171 1234567.") unless phone.start_with?("+")
+    {
+      first_name: read.call("first_name"),
+      last_name: read.call("last_name"),
+      email_address: read.call("email_address"),
+      phone_number: phone,
+      notes: read.call("notes")
+    }.compact
   end
 
   # MARKETING_VERSION from the Xcode project (the same for all targets).
@@ -45,7 +66,9 @@ platform :ios do
   desc "Upload texts and screenshots from appstore/ to App Store Connect (no build, no submission)"
   lane :metadata do |options|
     asc_key
+    review = review_information
     deliver(
+      app_review_information: review,
       app_version: (options[:version] || marketing_version).to_s,
       metadata_path: "./appstore/metadata",
       screenshots_path: "./appstore/screenshots",
