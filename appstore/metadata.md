@@ -27,136 +27,47 @@ Datenschutzangaben: „Daten werden nicht erfasst“ („Data Not Collected“).
 
 Fast alle Fragen „Nein/Keine“. Einzige Grauzone: Es gibt Vorlagen „Alkohol“ und „Medikamente“ zum Mitzählen. Apple fragt nach „Alkohol, Tabak oder Drogen (Konsum oder Bezüge)“. Antwortest du „Selten/leicht“, wird die App 13+ statt 4+. Ein reiner Zähler ohne Bewerbung von Alkohol wird meist mit „Keine“ beantwortet – deine Entscheidung.
 
-## Deutsch
+## Texte, Screenshots, Prüfungshinweise
 
-**Name** (12/30)
+Die Texte liegen als einzelne Dateien im fastlane-Format, eine Datei pro Feld und Sprache. Sie sind die einzige Quelle: hier ändern, dann hochladen.
 
-Sola Tracker
+| Was | Datei |
+| --- | --- |
+| Name (30 Zeichen) | `metadata/<sprache>/name.txt` |
+| Untertitel (30) | `metadata/<sprache>/subtitle.txt` |
+| Werbetext (170) | `metadata/<sprache>/promotional_text.txt` |
+| Keywords (100 Bytes) | `metadata/<sprache>/keywords.txt` |
+| Beschreibung (4000) | `metadata/<sprache>/description.txt` |
+| Support-, Marketing-, Datenschutz-URL | `metadata/<sprache>/support_url.txt`, `marketing_url.txt`, `privacy_url.txt` |
+| Neu in dieser Version (ab 1.1) | `metadata/<sprache>/release_notes.txt` (anlegen) |
+| Copyright, Kategorien, Rechte an Inhalten | `metadata/copyright.txt`, `primary_category.txt`, `secondary_category.txt`, `content_rights.txt` |
+| Hinweise für die Prüfung | `metadata/review_information/notes.txt` |
+| Kontakt für die Prüfung | `metadata/review_information/first_name.txt`, `last_name.txt`, `email_address.txt`; die Telefonnummer steht bewusst nicht im Repo (öffentlich), sondern in `ASC_REVIEW_PHONE` (siehe unten) |
 
-**Untertitel / Subtitle** (27/30)
+`<sprache>` ist `de-DE` (Primärsprache) oder `en-US`. Keine Anmeldung nötig (`review_information/demo_required.txt`).
 
-Zählen, was dir wichtig ist
+Screenshots: `screenshots/<sprache>/`, je Gerät in der Reihenfolge der Dateinamen. Größen: iPhone 6,9" (1320 × 2868), iPad 13" (2064 × 2752), Apple Watch Ultra (422 × 514). Entstanden im Simulator mit Demodaten: Debug-Build mit dem Startargument `-demoData YES` (siehe `DemoData.swift`; im Release-Build nicht enthalten). Alle Namen und Bilder sind erfunden.
 
-**Werbetext / Promotional text** (128/170)
+### Hochladen mit fastlane
 
-Wasser, Kaffee, Schlaf, Sport oder Stimmung: ein Tipp genügt. Alles bleibt auf deinem Gerät – ohne Konto, Werbung oder Tracking.
+Einmalig:
 
-**Keywords** (97/100)
+1. `brew install fastlane`
+2. In App Store Connect unter Benutzer und Zugriff → Integrationen → App Store Connect API einen Schlüssel mit der Rolle „App Manager“ anlegen. Die `.p8`-Datei nach `~/.appstoreconnect/` legen, **nie ins Repo** (es ist öffentlich; `*.p8` steht in `.gitignore`).
+3. In `~/.zshrc`: `export ASC_KEY_ID=…`, `export ASC_ISSUER_ID=…` und `export ASC_REVIEW_PHONE="+49 …"` (Telefonnummer für die App-Prüfung; siehe `fastlane/Fastfile`).
 
-```
-gewohnheit,wasser,kaffee,schlaf,stimmung,zähler,strichliste,tagebuch,ziel,serie,widget,watch,csv
-```
+Dann im Repo:
 
-**Beschreibung / Description** (1335/4000)
-
-```
-Sola Tracker zählt, was dir wichtig ist – schnell und ohne Schnickschnack.
-
-Wasser, Kaffee, Schlaf, Sport, Stimmung, Medikamente oder etwas ganz Eigenes: Leg Tracker mit eigenem Namen, Symbol und Farbe an und gib ihnen genau die Felder, die du brauchst – Text, Auswahl, Mehrfachauswahl, Zahl mit Einheit, Dauer, Bewertung von 1 bis 5 oder Ja/Nein. Oder starte mit einer von 20 Vorlagen.
-
-EIN TIPP GENÜGT
-• +1 trägt sofort mit deinen Standardwerten ein – oder öffnet ein Formular, wenn du Details willst.
-• Tagesziel mit Fortschrittsring und Serie.
-• Widgets für den Home-Bildschirm mit +1-Knopf, auch in der Kurzbefehle-App.
-• Apple Watch: +1 tippen, fertig. Werte kannst du direkt auf der Uhr wählen oder später am iPhone ergänzen.
-
-SEHEN, WIE ES LÄUFT
-• Heute, Woche, Monat und insgesamt auf einen Blick.
-• Kalender-Heatmap der letzten 15 Wochen.
-• Verlaufsdiagramme über 14, 30 oder 90 Tage für jedes Feld.
-
-DEINE DATEN BLEIBEN BEI DIR
-• Alles wird lokal auf deinem Gerät gespeichert.
-• iCloud-Synchronisierung über deine eigene iCloud – nur, wenn du sie einschaltest.
-• Kein Konto, keine Werbung, kein Tracking, keine Analyse-Tools.
-• Private Tracker lassen sich ausblenden. Sie öffnen sich nur mit Face ID, Touch ID oder deinem Gerätecode.
-• CSV-Export und -Import.
-
-Sola Tracker ist kostenlos und Open Source. Den Quellcode findest du auf GitHub.
+```bash
+fastlane check                        # Zeichenlimits, Screenshot-Größen, kein Alphakanal (offline)
+fastlane status                       # Versionen, Zustand, zugewiesener Build, letzte Uploads
+fastlane metadata                     # Texte und Screenshots für die Version aus dem Xcode-Projekt
+fastlane metadata screenshots:false   # nur Texte
+fastlane build                        # ./build.sh --testflight: Archiv mit iCloud, Upload, Buildnummer = Datum und Uhrzeit
+fastlane select_build build:<nummer>  # Build der Version zuweisen (wartet auf die Verarbeitung)
 ```
 
-## English
-
-**Name** (12/30)
-
-Sola Tracker
-
-**Untertitel / Subtitle** (25/30)
-
-Count what matters to you
-
-**Werbetext / Promotional text** (131/170)
-
-Water, coffee, sleep, workouts or mood: one tap is all it takes. Everything stays on your device – no account, no ads, no tracking.
-
-**Keywords** (90/100)
-
-```
-habit,water,coffee,sleep,mood,counter,tally,log,journal,streak,goal,widget,watch,csv,diary
-```
-
-**Beschreibung / Description** (1199/4000)
-
-```
-Sola Tracker counts what matters to you – quick and simple.
-
-Water, coffee, sleep, workouts, mood, medication or something of your own: create trackers with their own name, icon and color, and give them exactly the fields you need – text, choice, multiple choice, number with unit, duration, 1–5 rating or yes/no. Or start from one of 20 templates.
-
-ONE TAP IS ENOUGH
-• +1 logs right away with your default values – or opens a form when you want details.
-• Daily goal with progress ring and streak.
-• Home Screen widgets with a +1 button, also available in the Shortcuts app.
-• Apple Watch: tap +1 and you're done. Pick values right on the watch or add them later on your iPhone.
-
-SEE HOW IT'S GOING
-• Today, this week, this month and all time at a glance.
-• Calendar heatmap of the last 15 weeks.
-• Timeline charts over 14, 30 or 90 days for every field.
-
-YOUR DATA STAYS WITH YOU
-• Everything is stored locally on your device.
-• Sync through your own iCloud – only if you turn it on.
-• No account, no ads, no tracking, no analytics.
-• Hide private trackers. They open only with Face ID, Touch ID or your device passcode.
-• CSV export and import.
-
-Sola Tracker is free and open source. The source code is on GitHub.
-```
-
-## Hinweise für die Prüfung (App Review Information)
-
-Anmeldedaten: keine (Haken bei „Anmeldung erforderlich“ weglassen). Kontakt: dein Name, Telefonnummer und support@fiddlehead.eu.
-
-```
-Keine Anmeldung nötig. Zum Ausprobieren in der Trackerliste „Tracker erstellen“ antippen und eine Vorlage wählen, dann +1 antippen.
-
-Ausgeblendete Tracker (Datenschutzfunktion, wie das Album „Ausgeblendet“ in Fotos): Einen Tracker gedrückt halten und „Ausblenden“ wählen blendet ihn nach Face ID / Touch ID / Gerätecode aus. Die Zeile „Ausgeblendet“ am Ende der Trackerliste ist immer sichtbar; antippen und mit Face ID / Touch ID / Gerätecode bestätigen zeigt die ausgeblendeten Tracker. Ohne Gerätecode erklärt ein Hinweis, dass einer nötig ist.
-
-iCloud-Sync ist standardmäßig aus und wird in den Einstellungen eingeschaltet. Die Apple-Watch-App spricht direkt mit dem iPhone (WatchConnectivity).
-
-English: No sign-in needed. Tap "Create a tracker" and pick a template, then tap +1. Hidden trackers (a privacy feature, like the Hidden album in Photos): touch and hold a tracker and choose Hide, then confirm with Face ID / Touch ID / passcode. The "Hidden" row at the end of the tracker list is always visible; tap it and confirm with Face ID / Touch ID / passcode to see hidden trackers. Without a device passcode, a message explains that one is needed. iCloud sync is off by default and can be turned on in Settings.
-```
-
-## Screenshots
-
-In `appstore/screenshots/<sprache>/`, in der Reihenfolge der Nummern hochladen. Größen: iPhone 6,9" (1320 × 2868), iPad 13" (2064 × 2752), Apple Watch Ultra (422 × 514).
-
-Entstanden im Simulator mit Demodaten: Debug-Build mit dem Startargument `-demoData YES` (siehe `DemoData.swift`; im Release-Build nicht enthalten). Alle Namen und Bilder sind erfunden.
-
-- `screenshots/de/ipad-1.png`
-- `screenshots/de/ipad-2.png`
-- `screenshots/de/ipad-3.png`
-- `screenshots/de/iphone-1.png`
-- `screenshots/de/iphone-2.png`
-- `screenshots/de/iphone-3.png`
-- `screenshots/de/watch-1.png`
-- `screenshots/en/ipad-1.png`
-- `screenshots/en/ipad-2.png`
-- `screenshots/en/ipad-3.png`
-- `screenshots/en/iphone-1.png`
-- `screenshots/en/iphone-2.png`
-- `screenshots/en/iphone-3.png`
-- `screenshots/en/watch-1.png`
+`metadata` lädt keinen Build hoch, und nichts davon reicht zur Prüfung ein. Die Fastfile ist in allen Sola-Apps dieselbe; nur die Einstellungen oben unterscheiden sich. Vorhandene Screenshots der Version werden ersetzt. Nicht über die API: App-Datenschutz („Daten werden nicht erfasst“) und EU-Händlerstatus – die bleiben in App Store Connect.
 
 ## Vor dem Einreichen
 
@@ -175,12 +86,12 @@ In App Store Connect, Version 1.0:
 3. **App-Datenschutz:** „Daten werden nicht erfasst“.
 4. **Altersfreigabe:** Fragebogen ausfüllen (siehe „Altersfreigabe“ oben).
 5. **Preise und Verfügbarkeit:** kostenlos, alle Länder.
-6. **Version 1.0**, je Sprache: Werbetext, Beschreibung, Keywords, Support- und Marketing-URL aus diesem Dokument; Screenshots aus `screenshots/<sprache>/` (iPhone 6,9", iPad 13", Apple Watch).
+6. **Version 1.0**, je Sprache: Texte und Screenshots aus `metadata/` und `screenshots/` (oder `fastlane metadata`, siehe oben).
 7. **Build:** 1.0 (202611291355) auswählen, sobald die Verarbeitung fertig ist. Exportvorschriften sind über `ITSAppUsesNonExemptEncryption = NO` erledigt.
-8. **App-Prüfung:** Hinweise aus „Hinweise für die Prüfung“ einfügen, Kontakt angeben, keine Anmeldung.
+8. **App-Prüfung:** Hinweise aus `metadata/review_information/notes.txt` einfügen, Kontakt angeben, keine Anmeldung.
 9. **Veröffentlichung:** manuell oder automatisch nach der Freigabe wählen, dann „Zur Prüfung einreichen“.
 
 Nach der Freigabe:
 
-- App-Store-Link auf fiddlehead.eu eintragen (`sola-tracker/index.md`, dort steht ein TODO).
+- App-Store-Link auf fiddlehead.eu eintragen (`appstore:` in `_data/apps.yml`, Eintrag `sola-tracker`).
 - Release taggen: `git tag v1.0 389a376 && git push origin v1.0`.

@@ -1,0 +1,23 @@
+Sola Tracker zählt, was dir wichtig ist – schnell und ohne Schnickschnack.
+
+Wasser, Kaffee, Schlaf, Sport, Stimmung, Medikamente oder etwas ganz Eigenes: Leg Tracker mit eigenem Namen, Symbol und Farbe an und gib ihnen genau die Felder, die du brauchst – Text, Auswahl, Mehrfachauswahl, Zahl mit Einheit, Dauer, Bewertung von 1 bis 5 oder Ja/Nein. Oder starte mit einer von 20 Vorlagen.
+
+EIN TIPP GENÜGT
+• +1 trägt sofort mit deinen Standardwerten ein – oder öffnet ein Formular, wenn du Details willst.
+• Tagesziel mit Fortschrittsring und Serie.
+• Widgets für den Home-Bildschirm mit +1-Knopf, auch in der Kurzbefehle-App.
+• Apple Watch: +1 tippen, fertig. Werte kannst du direkt auf der Uhr wählen oder später am iPhone ergänzen.
+
+SEHEN, WIE ES LÄUFT
+• Heute, Woche, Monat und insgesamt auf einen Blick.
+• Kalender-Heatmap der letzten 15 Wochen.
+• Verlaufsdiagramme über 14, 30 oder 90 Tage für jedes Feld.
+
+DEINE DATEN BLEIBEN BEI DIR
+• Alles wird lokal auf deinem Gerät gespeichert.
+• iCloud-Synchronisierung über deine eigene iCloud – nur, wenn du sie einschaltest.
+• Kein Konto, keine Werbung, kein Tracking, keine Analyse-Tools.
+• Private Tracker lassen sich ausblenden. Sie öffnen sich nur mit Face ID, Touch ID oder deinem Gerätecode.
+• CSV-Export und -Import.
+
+Sola Tracker ist kostenlos und Open Source. Den Quellcode findest du auf GitHub.

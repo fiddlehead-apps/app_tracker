@@ -40,10 +40,11 @@ SolaTracker/        App: views, templates, CSV
 SolaTrackerWidget/  Widget extension
 scripts/            Localization helper
 tools/              App icon generator
-appstore/           App Store metadata and screenshots
+appstore/           App Store texts (metadata/), screenshots and release checklist (metadata.md)
+fastlane/           Uploads the App Store texts and screenshots (fastlane metadata)
 ```
 
-The code folders (`Shared/`, `WatchSync/`, `SolaTrackerWatch/`, `SolaTracker/`, `SolaTrackerWidget/`) are synchronized groups: new files in them are picked up by Xcode automatically. `Config/` is a plain group with explicit file references, and `scripts/`, `tools/` and `appstore/` are not part of the Xcode project. In the synchronized folders the exception is `README.md`: each one is listed in `membershipExceptions` in `SolaTracker.xcodeproj/project.pbxproj` so it isn't bundled into the apps. A new README in a synchronized folder needs an entry there too, or the app target fails with "Multiple commands produce …/README.md".
+The code folders (`Shared/`, `WatchSync/`, `SolaTrackerWatch/`, `SolaTracker/`, `SolaTrackerWidget/`) are synchronized groups: new files in them are picked up by Xcode automatically. `Config/` is a plain group with explicit file references, and `scripts/`, `tools/`, `appstore/` and `fastlane/` are not part of the Xcode project. In the synchronized folders the exception is `README.md`: each one is listed in `membershipExceptions` in `SolaTracker.xcodeproj/project.pbxproj` so it isn't bundled into the apps. A new README in a synchronized folder needs an entry there too, or the app target fails with "Multiple commands produce …/README.md".
 
 ## Localization
 
@@ -64,7 +65,7 @@ Three Xcode targets share one SwiftData store and one wire format:
 - **Widget extension** (`SolaTrackerWidgetExtension` target): compiles `SolaTrackerWidget/`, `Shared/` and `WatchSync/`. It reads the same store from the App Group container and logs through `Shared/Intents.swift:LogTrackerIntent`.
 - **Watch app** (`SolaTrackerWatch` target): compiles `SolaTrackerWatch/` and `WatchSync/` only. It has no SwiftData store. It keeps the last `WatchContext` from the iPhone and its own `WatchEvent`s in `UserDefaults`, and it sends the events to the iPhone over WatchConnectivity.
 
-`scripts/` (localization) and `tools/` (icon) are developer tools that are not compiled into any target. `Config/` holds xcconfig, Info.plists and entitlements; `appstore/` holds metadata and screenshots. Neither contains code.
+`scripts/` (localization) and `tools/` (icon) are developer tools that are not compiled into any target. `Config/` holds xcconfig, Info.plists and entitlements; `appstore/` holds the App Store texts and screenshots, which `fastlane/Fastfile` uploads through the App Store Connect API (see `appstore/metadata.md`). Neither contains app code.
 
 ## Local Interface & Invariants
 

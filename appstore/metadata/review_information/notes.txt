@@ -1,0 +1,7 @@
+Keine Anmeldung nötig. Zum Ausprobieren in der Trackerliste „Tracker erstellen“ antippen und eine Vorlage wählen, dann +1 antippen.
+
+Ausgeblendete Tracker (Datenschutzfunktion, wie das Album „Ausgeblendet“ in Fotos): Einen Tracker gedrückt halten und „Ausblenden“ wählen blendet ihn nach Face ID / Touch ID / Gerätecode aus. Die Zeile „Ausgeblendet“ am Ende der Trackerliste ist immer sichtbar; antippen und mit Face ID / Touch ID / Gerätecode bestätigen zeigt die ausgeblendeten Tracker. Ohne Gerätecode erklärt ein Hinweis, dass einer nötig ist.
+
+iCloud-Sync ist standardmäßig aus und wird in den Einstellungen eingeschaltet. Die Apple-Watch-App spricht direkt mit dem iPhone (WatchConnectivity).
+
+English: No sign-in needed. Tap "Create a tracker" and pick a template, then tap +1. Hidden trackers (a privacy feature, like the Hidden album in Photos): touch and hold a tracker and choose Hide, then confirm with Face ID / Touch ID / passcode. The "Hidden" row at the end of the tracker list is always visible; tap it and confirm with Face ID / Touch ID / passcode to see hidden trackers. Without a device passcode, a message explains that one is needed. iCloud sync is off by default and can be turned on in Settings.
