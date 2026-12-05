@@ -40,7 +40,7 @@ Die Texte liegen als einzelne Dateien im fastlane-Format, eine Datei pro Feld un
 | Beschreibung (4000) | `metadata/<sprache>/description.txt` |
 | Support-, Marketing-, Datenschutz-URL | `metadata/<sprache>/support_url.txt`, `marketing_url.txt`, `privacy_url.txt` |
 | Neu in dieser Version (ab 1.1) | `metadata/<sprache>/release_notes.txt` (anlegen) |
-| Copyright, Kategorien | `metadata/copyright.txt`, `primary_category.txt`, `secondary_category.txt` |
+| Copyright, Kategorien, Rechte an Inhalten | `metadata/copyright.txt`, `primary_category.txt`, `secondary_category.txt`, `content_rights.txt` |
 | Hinweise für die Prüfung | `metadata/review_information/notes.txt` |
 | Kontakt für die Prüfung | `metadata/review_information/first_name.txt`, `last_name.txt`, `email_address.txt`; die Telefonnummer steht bewusst nicht im Repo (öffentlich), sondern in `ASC_REVIEW_PHONE` (siehe unten) |
 
@@ -59,11 +59,15 @@ Einmalig:
 Dann im Repo:
 
 ```bash
+fastlane check                        # Zeichenlimits, Screenshot-Größen, kein Alphakanal (offline)
+fastlane status                       # Versionen, Zustand, zugewiesener Build, letzte Uploads
 fastlane metadata                     # Texte und Screenshots für die Version aus dem Xcode-Projekt
 fastlane metadata screenshots:false   # nur Texte
+fastlane build                        # ./build.sh --testflight: Archiv mit iCloud, Upload, Buildnummer = Datum und Uhrzeit
+fastlane select_build build:<nummer>  # Build der Version zuweisen (wartet auf die Verarbeitung)
 ```
 
-Lädt weder einen Build hoch noch reicht es zur Prüfung ein. Vorhandene Screenshots der Version werden ersetzt. Nicht über die API: App-Datenschutz („Daten werden nicht erfasst“) und EU-Händlerstatus – die bleiben in App Store Connect.
+`metadata` lädt keinen Build hoch, und nichts davon reicht zur Prüfung ein. Die Fastfile ist in allen Sola-Apps dieselbe; nur die Einstellungen oben unterscheiden sich. Vorhandene Screenshots der Version werden ersetzt. Nicht über die API: App-Datenschutz („Daten werden nicht erfasst“) und EU-Händlerstatus – die bleiben in App Store Connect.
 
 ## Vor dem Einreichen
 

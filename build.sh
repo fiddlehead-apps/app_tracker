@@ -6,6 +6,8 @@
 #   ./build.sh --install-only   don't build, install the last build
 #   ./build.sh --sim            build for the simulator without signing (quick compile check)
 #   ./build.sh --icloud         build with iCloud sync (needs a paid developer team)
+#   ./build.sh --testflight     archive with iCloud and upload to App Store Connect (iPhone, iPad and
+#                               the watch app inside it; needs the paid team and its account in Xcode)
 #
 # Environment:
 #   DEVICE_ID   iPhone to install on (default: the one paired physical iPhone;
@@ -13,6 +15,11 @@
 #   TEAM_ID     Apple team for signing (default: SOLA_TEAM from Config/Config.xcconfig,
 #               overridable in ../sola-local.xcconfig)
 #   BUILD_DIR   builds and logs (default: /tmp/sola-build, shared with ../build-sola-apps.sh)
+#   BUILD_NUMBER  build number for --testflight (default: date and time, YYYYMMDDHHMM, so every
+#               upload gets a new, higher one)
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH
+#               App Store Connect API key for the upload (optional; without it the account
+#               signed in to Xcode is used)
 #
 # For your own copy, set SOLA_TEAM and BUNDLE_ID_PREFIX in ../sola-local.xcconfig
 # (see Config/Config.xcconfig). The free Personal Team can sign
@@ -39,6 +46,7 @@ for arg in "$@"; do
     --install-only) MODE=install ;;
     --sim)          MODE=sim ;;
     --icloud)       SETTINGS+=("SOLA_ICLOUD=YES") ;;
+    --testflight)   MODE=testflight ;;
     -h|--help)      sed -n '2,/^$/p' "$HERE/$(basename "$0")" | sed -e '$d' -e 's/^# \{0,1\}//'; exit 0 ;;
     *)              echo "Unknown argument: $arg (see --help)"; exit 2 ;;
   esac
@@ -124,6 +132,27 @@ install_device() {
 
 START=$(date +%s)
 case "$MODE" in
+  testflight)
+    # A new, higher build number for every upload. App Store Connect rejects a number it has seen.
+    BUILD_NUMBER="${BUILD_NUMBER:-$(date +%Y%m%d%H%M)}"
+    ARCHIVE="$HOME/Library/Developer/Xcode/Archives/$(date +%Y-%m-%d)/$NAME $BUILD_NUMBER.xcarchive"
+    AUTH=()
+    if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ]; then
+      KEY="${ASC_KEY_PATH:-$HOME/.appstoreconnect/AuthKey_$ASC_KEY_ID.p8}"
+      [ -f "$KEY" ] && AUTH=(-authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" -authenticationKeyPath "$KEY")
+    fi
+    if step "$NAME archive (build $BUILD_NUMBER)" "$OUT/$APP_KEY-archive.log" \
+        xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
+          -destination 'generic/platform=iOS' -archivePath "$ARCHIVE" -allowProvisioningUpdates \
+          "${SETTINGS[@]}" SOLA_ICLOUD=YES CURRENT_PROJECT_VERSION="$BUILD_NUMBER" archive; then
+      echo "    Archive: $ARCHIVE"
+      step "Upload to App Store Connect" "$OUT/$APP_KEY-upload.log" \
+        xcodebuild -exportArchive -archivePath "$ARCHIVE" \
+          -exportOptionsPlist "$HERE/Config/ExportOptions-TestFlight.plist" \
+          -exportPath "$OUT/$APP_KEY-export" -allowProvisioningUpdates "${AUTH[@]}" \
+        && echo "    Uploaded. App Store Connect emails you when the build is processed."
+    fi
+    ;;
   install)
     install_device
     ;;
