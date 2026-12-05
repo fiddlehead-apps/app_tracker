@@ -6,6 +6,7 @@
 #   export ASC_ISSUER_ID=12345678-aaaa-bbbb-cccc-1234567890ab
 #   export ASC_KEY_PATH=~/.appstoreconnect/AuthKey_ABC123DEFG.p8   # optional, this is the default
 #
+#   fastlane status                        versions, state and languages (read-only)
 #   fastlane metadata                      texts and screenshots for the version in the Xcode project
 #   fastlane metadata screenshots:false    texts only
 #   fastlane metadata version:1.1          a specific App Store version
@@ -27,6 +28,18 @@ platform :ios do
   private_lane :marketing_version do
     pbxproj = File.read(File.expand_path("../SolaTracker.xcodeproj/project.pbxproj", __dir__))
     pbxproj[/MARKETING_VERSION = ([\d.]+);/, 1] or UI.user_error!("MARKETING_VERSION not found")
+  end
+
+  desc "Show the App Store versions, their state and languages (read-only)"
+  lane :status do
+    asc_key
+    app = Spaceship::ConnectAPI::App.find(CredentialsManager::AppfileConfig.try_fetch_value(:app_identifier))
+    UI.user_error!("App not found in App Store Connect") unless app
+    UI.message("#{app.name} (#{app.bundle_id})")
+    app.get_app_store_versions.each do |v|
+      locales = v.get_app_store_version_localizations.map(&:locale).sort.join(", ")
+      UI.message("  #{v.version_string}: #{v.app_store_state} - #{locales}")
+    end
   end
 
   desc "Upload texts and screenshots from appstore/ to App Store Connect (no build, no submission)"
